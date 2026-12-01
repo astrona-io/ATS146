@@ -12,6 +12,7 @@
 training:
   id: ATS146
   title: 'Podman Fundamentals: Networking And Pods'
+  maturity: alpha
   description: Podman networks and name resolution, publishing ports, the pod idea, and running related
     containers together in a pod.
 modules:
@@ -63,6 +64,11 @@ modules:
     tags:
     - podman
     - podman-networks
+    resources:
+    - name: podman-network-create(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-network-create.1.html
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
   - type: reading
     title: Connect An Application To Its Database By Name — Solution
     path: sections/section-010/module-10/labs/lab-01/solution.md
@@ -104,6 +110,11 @@ modules:
     tags:
     - podman
     - podman-ports
+    resources:
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
+    - name: podman-port(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-port.1.html
   - type: reading
     title: Publish The Web Front And Keep The Cache Private — Solution
     path: sections/section-010/module-20/labs/lab-01/solution.md
@@ -163,6 +174,11 @@ modules:
     tags:
     - podman
     - podman-pods
+    resources:
+    - name: podman-pod-create(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-pod-create.1.html
+    - name: podman-run(1)
+      url: https://docs.podman.io/en/latest/markdown/podman-run.1.html
   - type: reading
     title: Run An Application And Its Cache In One Pod — Solution
     path: sections/section-010/module-40/labs/lab-01/solution.md

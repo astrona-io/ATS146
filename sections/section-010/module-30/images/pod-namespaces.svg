@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">What a pod shares</title>
+  <desc id="desc">A pod with the infra container, which runs catatonit, and two containers, web and cache. The infra container holds the shared net, ipc and uts namespaces. Host port 8080, published with podman pod create -p 8080:80, forwards to port 80 of the pod. Each container keeps its own mount and PID namespaces: its own files and processes.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="20" y="150" width="150" height="70" rx="8"/>
+  <text class="strong" x="95" y="178" text-anchor="middle">host port 8080</text>
+  <text class="small" x="95" y="200" text-anchor="middle">pod create -p 8080:80</text>
+  <path class="okline" d="M170 185 L226 185" marker-end="url(#arrowok)"/>
+  <rect class="frame" x="230" y="30" width="610" height="310" rx="12"/>
+  <text class="label" x="246" y="22">pod</text>
+  <rect class="blue" x="250" y="50" width="570" height="70" rx="8"/>
+  <text class="strong" x="535" y="78" text-anchor="middle">shared: net (one address, one set of ports), ipc, uts (one host name)</text>
+  <text class="small" x="535" y="102" text-anchor="middle">held by the infra container</text>
+  <rect class="ask" x="250" y="150" width="170" height="170" rx="8"/>
+  <text class="strong" x="335" y="178" text-anchor="middle">infra</text>
+  <text class="code" x="335" y="204" text-anchor="middle">/catatonit -P</text>
+  <text class="small" x="335" y="230" text-anchor="middle">starts first</text>
+  <text class="small" x="335" y="250" text-anchor="middle">only waits</text>
+  <rect class="box" x="450" y="150" width="170" height="170" rx="8"/>
+  <text class="strong" x="535" y="178" text-anchor="middle">web</text>
+  <text class="small" x="535" y="204" text-anchor="middle">listens on port 80</text>
+  <text class="small" x="535" y="250" text-anchor="middle">own files (mount)</text>
+  <text class="small" x="535" y="270" text-anchor="middle">own processes (PID)</text>
+  <rect class="box" x="650" y="150" width="170" height="170" rx="8"/>
+  <text class="strong" x="735" y="178" text-anchor="middle">cache</text>
+  <text class="small" x="735" y="204" text-anchor="middle">listens on port 6379</text>
+  <text class="small" x="735" y="250" text-anchor="middle">own files (mount)</text>
+  <text class="small" x="735" y="270" text-anchor="middle">own processes (PID)</text>
+  <path class="line" d="M535 150 L535 124" marker-end="url(#arrow)"/>
+  <path class="line" d="M735 150 L735 124" marker-end="url(#arrow)"/>
+  <path class="line" d="M335 150 L335 124" marker-end="url(#arrow)"/>
+</svg>

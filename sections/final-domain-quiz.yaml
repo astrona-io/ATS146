@@ -1,0 +1,318 @@
+# Knowledge check. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats146-final
+course_id: ATS146
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: domain
+  id: final
+  title: Final Domain Quiz
+questions:
+- id: ats146-final-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create and inspect networks.
+  source_readings:
+  - sections/section-010/module-10/course-010-default-and-own-networks.md
+  prompt: Which command creates a network named starfleet?
+  options:
+  - id: a
+    text: podman network add starfleet
+    explanation: Podman has no network add command.
+  - id: b
+    text: podman network create starfleet
+    explanation: Correct.
+  - id: c
+    text: podman create network starfleet
+    explanation: podman create makes containers.
+  correct_option: b
+  explanation: podman network create makes a new bridge network with its own subnet.
+- id: ats146-final-q02
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain name resolution on networks.
+  source_readings:
+  - sections/section-010/module-10/course-010-default-and-own-networks.md
+  - sections/section-010/module-10/course-020-find-each-other-by-name.md
+  prompt: Two containers on the default network podman cannot reach each other by name. Why?
+  options:
+  - id: a
+    text: Containers never resolve names in Podman.
+    explanation: On a network you create, names resolve.
+  - id: b
+    text: Names only work for containers in a pod.
+    explanation: Inside a pod you use localhost; names work on user networks.
+  - id: c
+    text: The default network has DNS turned off.
+    explanation: Correct. dns_enabled is false for podman.
+  correct_option: c
+  explanation: The default network podman has dns_enabled false; networks you create have it true.
+- id: ats146-final-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain name resolution on networks.
+  source_readings:
+  - sections/section-010/module-10/course-020-find-each-other-by-name.md
+  prompt: Which component answers name lookups on a Podman network with DNS?
+  options:
+  - id: a
+    text: aardvark-dns
+    explanation: Correct. netavark starts it for networks with DNS.
+  - id: b
+    text: catatonit
+    explanation: catatonit is the process of the infra container.
+  - id: c
+    text: systemd-resolved on the host
+    explanation: The host resolver does not know container names.
+  correct_option: a
+  explanation: aardvark-dns answers for the names and aliases of containers on the network.
+- id: ats146-final-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Connect containers by name.
+  source_readings:
+  - sections/section-010/module-10/course-020-find-each-other-by-name.md
+  prompt: An app container must reach a database container named cargo on port 5432. What is needed?
+  options:
+  - id: a
+    text: Run both with --network host.
+    explanation: That shares the host network, not a name lookup.
+  - id: b
+    text: Both on the same user network; the app connects to cargo:5432.
+    explanation: Correct. No port has to be published.
+  - id: c
+    text: Publish 5432 on the host and connect to localhost.
+    explanation: localhost in the app container is the app container itself.
+  correct_option: b
+  explanation: On a user network with DNS, containers reach each other by name on the container port.
+- id: ats146-final-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Connect containers by name.
+  source_readings:
+  - sections/section-010/module-10/course-020-find-each-other-by-name.md
+  prompt: Which command attaches a running container web to the network starfleet?
+  options:
+  - id: a
+    text: podman network connect web starfleet
+    explanation: The network comes first, then the container.
+  - id: b
+    text: podman run --network starfleet web
+    explanation: podman run creates a new container.
+  - id: c
+    text: podman network connect starfleet web
+    explanation: Correct. disconnect does the opposite.
+  correct_option: c
+  explanation: podman network connect <network> <container> adds a network to a container.
+- id: ats146-final-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Remove networks.
+  source_readings:
+  - sections/section-010/module-10/course-010-default-and-own-networks.md
+  prompt: Which command removes every network that no container uses?
+  options:
+  - id: a
+    text: podman network prune
+    explanation: Correct. The default network podman is never removed.
+  - id: b
+    text: podman network rm --all
+    explanation: rm takes network names.
+  - id: c
+    text: podman system reset
+    explanation: That removes everything Podman stores.
+  correct_option: a
+  explanation: podman network prune removes unused networks.
+- id: ats146-final-q07
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Publish ports.
+  source_readings:
+  - sections/section-010/module-20/course-010-publish-a-port.md
+  prompt: Which option publishes container port 80 on host port 8146?
+  options:
+  - id: a
+    text: --expose 8146
+    explanation: Exposing publishes nothing.
+  - id: b
+    text: -p 8146:80
+    explanation: Correct. Host port first.
+  - id: c
+    text: -p 80:8146
+    explanation: That is host port 80 and container port 8146.
+  correct_option: b
+  explanation: -p host:container publishes a container port on the host.
+- id: ats146-final-q08
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read published ports.
+  source_readings:
+  - sections/section-010/module-20/course-010-publish-a-port.md
+  prompt: Which command shows the published ports of a container web?
+  options:
+  - id: a
+    text: podman network inspect web
+    explanation: That inspects networks.
+  - id: b
+    text: podman pod ps
+    explanation: That lists pods.
+  - id: c
+    text: podman port web
+    explanation: Correct. It prints lines such as 80/tcp -> 0.0.0.0:8146.
+  correct_option: c
+  explanation: podman port lists the port mappings of a container.
+- id: ats146-final-q09
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Publish ports.
+  source_readings:
+  - sections/section-010/module-20/course-010-publish-a-port.md
+  prompt: A rootless podman run -p 80:80 fails with permission denied. What is the simplest fix?
+  options:
+  - id: a
+    text: Use a host port of 1024 or higher, such as -p 8080:80.
+    explanation: Correct. Normal users cannot listen below 1024 by default.
+  - id: b
+    text: Change the container port to 8080.
+    explanation: The host port is the problem.
+  - id: c
+    text: Add --expose 80.
+    explanation: Exposing does not change the host port.
+  correct_option: a
+  explanation: Ports below 1024 on the host need privileges a rootless user does not have by default.
+- id: ats146-final-q10
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Keep a service private.
+  source_readings:
+  - sections/section-010/module-20/course-020-common-setups.md
+  prompt: A cache must be reachable from the app container but not from the host. How do you run it?
+  options:
+  - id: a
+    text: With --network host.
+    explanation: That shares the host network, so the host reaches it.
+  - id: b
+    text: On the app network, without -p.
+    explanation: Correct. Other containers reach it by name; the host has no published port.
+  - id: c
+    text: With -p 127.0.0.1:6379:6379.
+    explanation: That publishes it on the host loopback.
+  correct_option: b
+  explanation: A container without -p on a user network is reachable only from that network.
+- id: ats146-final-q11
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Choose a network setup.
+  source_readings:
+  - sections/section-010/module-20/course-020-common-setups.md
+  prompt: Which network mode gives a container only a loopback interface?
+  options:
+  - id: a
+    text: --network host
+    explanation: That shares every host interface.
+  - id: b
+    text: --network bridge
+    explanation: That adds a bridge interface.
+  - id: c
+    text: --network none
+    explanation: Correct.
+  correct_option: c
+  explanation: --network none gives a container no network apart from lo.
+- id: ats146-final-q12
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what a pod is.
+  source_readings:
+  - sections/section-010/module-30/course-010-the-pod-idea.md
+  prompt: What do the containers of a pod share by default?
+  options:
+  - id: a
+    text: The network, ipc and uts namespaces.
+    explanation: Correct.
+  - id: b
+    text: Their images and files.
+    explanation: Each container keeps its own image and files.
+  - id: c
+    text: Every namespace, including pid and mount.
+    explanation: pid and mount stay separate by default.
+  correct_option: a
+  explanation: A pod shares net, ipc and uts by default.
+- id: ats146-final-q13
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why containers in a pod reach each other on localhost.
+  source_readings:
+  - sections/section-010/module-30/course-020-what-a-pod-shares.md
+  prompt: How does an app reach a cache in the same pod on port 6379?
+  options:
+  - id: a
+    text: Through a published host port
+    explanation: Publishing is for the host side.
+  - id: b
+    text: At 127.0.0.1:6379
+    explanation: Correct. They share one network namespace.
+  - id: c
+    text: By the cache container name over DNS
+    explanation: No DNS is needed inside a pod.
+  correct_option: b
+  explanation: Containers in a pod share one loopback interface and one set of ports.
+- id: ats146-final-q14
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what the infra container does.
+  source_readings:
+  - sections/section-010/module-30/course-020-what-a-pod-shares.md
+  prompt: What keeps the namespaces of a pod alive?
+  options:
+  - id: a
+    text: aardvark-dns
+    explanation: That answers DNS lookups on networks.
+  - id: b
+    text: The first application container
+    explanation: Application containers can stop; the infra container holds the namespaces.
+  - id: c
+    text: The infra container, which runs catatonit.
+    explanation: Correct.
+  correct_option: c
+  explanation: The infra container holds the shared namespaces while other containers start and stop.
+- id: ats146-final-q15
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Create a pod and run containers in it.
+  source_readings:
+  - sections/section-010/module-40/course-010-create-and-fill-a-pod.md
+  prompt: You need nginx in pod outpost on host port 8146. Which commands work?
+  options:
+  - id: a
+    text: podman pod create --name outpost -p 8146:80, then podman run -d --pod outpost nginx
+    explanation: Correct. The port is set on the pod.
+  - id: b
+    text: podman pod create --name outpost, then podman run -d --pod outpost -p 8146:80 nginx
+    explanation: A container in a pod cannot publish ports.
+  - id: c
+    text: podman run -d --name outpost -p 8146:80 nginx
+    explanation: That makes a container, not a pod.
+  correct_option: a
+  explanation: Ports go on podman pod create; containers join with podman run --pod.
+- id: ats146-final-q16
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Stop, start and remove a pod.
+  source_readings:
+  - sections/section-010/module-40/course-020-the-life-of-a-pod.md
+  prompt: Which command removes a running pod with all its containers?
+  options:
+  - id: a
+    text: podman rm <pod>
+    explanation: podman rm removes containers.
+  - id: b
+    text: podman pod rm -f <pod>
+    explanation: Correct.
+  - id: c
+    text: podman pod stop <pod>
+    explanation: That stops but keeps the pod.
+  correct_option: b
+  explanation: podman pod rm -f stops and removes the pod with every container.

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 340" width="860" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Two containers on a network and two containers in a pod</title>
+  <desc id="desc">On the left, the containers web and cache sit on the network starfleet, each with its own address, 10.89.0.2 and 10.89.0.3; web reaches cache by its name. On the right, a pod holds the infra container, web and cache; they share one network namespace with one address, and web reaches cache on localhost port 6379.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="20" y="40" width="380" height="280" rx="12"/>
+  <text class="label" x="36" y="30">two containers on a network</text>
+  <text class="small" x="36" y="64">network starfleet</text>
+  <rect class="box" x="50" y="90" width="140" height="80" rx="8"/>
+  <text class="strong" x="120" y="118" text-anchor="middle">web</text>
+  <text class="code" x="120" y="144" text-anchor="middle">10.89.0.2</text>
+  <rect class="box" x="230" y="90" width="140" height="80" rx="8"/>
+  <text class="strong" x="300" y="118" text-anchor="middle">cache</text>
+  <text class="code" x="300" y="144" text-anchor="middle">10.89.0.3</text>
+  <path class="line" d="M190 130 L226 130" marker-end="url(#arrow)"/>
+  <rect class="blue" x="50" y="210" width="320" height="80" rx="8"/>
+  <text class="strong" x="210" y="238" text-anchor="middle">web asks DNS for "cache"</text>
+  <text class="code" x="210" y="264" text-anchor="middle">cache:6379</text>
+  <rect class="frame" x="460" y="40" width="380" height="280" rx="12"/>
+  <text class="label" x="476" y="30">two containers in one pod</text>
+  <rect class="ok" x="480" y="56" width="340" height="250" rx="10"/>
+  <text class="strong" x="650" y="80" text-anchor="middle">one network namespace, one address</text>
+  <rect class="box" x="500" y="96" width="300" height="40" rx="8"/>
+  <text class="small" x="650" y="121" text-anchor="middle">infra container (catatonit) holds the namespace</text>
+  <rect class="box" x="500" y="156" width="130" height="70" rx="8"/>
+  <text class="strong" x="565" y="186" text-anchor="middle">web</text>
+  <text class="small" x="565" y="206" text-anchor="middle">port 80</text>
+  <rect class="box" x="670" y="156" width="130" height="70" rx="8"/>
+  <text class="strong" x="735" y="186" text-anchor="middle">cache</text>
+  <text class="small" x="735" y="206" text-anchor="middle">port 6379</text>
+  <path class="okline" d="M630 191 L666 191" marker-end="url(#arrowok)"/>
+  <text class="code" x="650" y="262" text-anchor="middle">web: 127.0.0.1:6379</text>
+  <text class="small" x="650" y="284" text-anchor="middle">no DNS name needed</text>
+</svg>

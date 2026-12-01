@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">A published port and a private container</title>
+  <desc id="desc">curl on the host connects to host port 8146. Podman forwards the connection to port 80 of the container web. The container beacon publishes no port, so the host cannot reach port 6379, but web reaches beacon by name on the network starfleet.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="20" y="30" width="820" height="270" rx="12"/>
+  <text class="label" x="36" y="22">host</text>
+  <rect class="box" x="50" y="70" width="170" height="70" rx="8"/>
+  <text class="strong" x="135" y="98" text-anchor="middle">curl</text>
+  <text class="code" x="135" y="122" text-anchor="middle">localhost:8146</text>
+  <rect class="ok" x="50" y="200" width="170" height="70" rx="8"/>
+  <text class="strong" x="135" y="228" text-anchor="middle">host port 8146</text>
+  <text class="small" x="135" y="250" text-anchor="middle">-p 8146:80</text>
+  <path class="okline" d="M135 140 L135 196" marker-end="url(#arrowok)"/>
+  <rect class="frame" x="300" y="60" width="520" height="220" rx="12"/>
+  <text class="label" x="316" y="84">network starfleet</text>
+  <rect class="ok" x="330" y="190" width="180" height="70" rx="8"/>
+  <text class="strong" x="420" y="218" text-anchor="middle">web</text>
+  <text class="code" x="420" y="242" text-anchor="middle">nginx, port 80</text>
+  <rect class="box" x="610" y="190" width="180" height="70" rx="8"/>
+  <text class="strong" x="700" y="218" text-anchor="middle">beacon</text>
+  <text class="code" x="700" y="242" text-anchor="middle">valkey, port 6379</text>
+  <path class="okline" d="M220 235 L326 235" marker-end="url(#arrowok)"/>
+  <path class="line" d="M510 225 L606 225" marker-end="url(#arrow)"/>
+  <text class="small" x="558" y="215" text-anchor="middle">by name</text>
+  <rect class="drop" x="560" y="100" width="230" height="56" rx="8"/>
+  <text class="code" x="675" y="124" text-anchor="middle">localhost:6379</text>
+  <text class="small" x="675" y="144" text-anchor="middle">no -p: the host cannot connect</text>
+  <path class="dashed" d="M675 156 L690 186" marker-end="url(#arrowbad)"/>
+</svg>

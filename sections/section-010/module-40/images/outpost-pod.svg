@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">The pod outpost</title>
+  <desc id="desc">Host port 8146 forwards to port 80 of the pod outpost, published with podman pod create -p 8146:80. Inside the pod, the infra container holds the shared network namespace. web runs nginx on port 80 and reaches beacon, which runs Valkey, at 127.0.0.1:6379.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="20" y="130" width="160" height="70" rx="8"/>
+  <text class="strong" x="100" y="158" text-anchor="middle">curl on the host</text>
+  <text class="code" x="100" y="182" text-anchor="middle">localhost:8146</text>
+  <path class="okline" d="M180 165 L246 165" marker-end="url(#arrowok)"/>
+  <text class="small" x="213" y="155" text-anchor="middle">-p 8146:80</text>
+  <rect class="frame" x="250" y="30" width="590" height="270" rx="12"/>
+  <text class="label" x="266" y="22">pod outpost</text>
+  <rect class="ask" x="270" y="50" width="550" height="50" rx="8"/>
+  <text class="strong" x="545" y="72" text-anchor="middle">infra container: holds the shared network namespace</text>
+  <text class="code" x="545" y="92" text-anchor="middle">/catatonit -P</text>
+  <rect class="ok" x="270" y="130" width="220" height="100" rx="8"/>
+  <text class="strong" x="380" y="160" text-anchor="middle">web</text>
+  <text class="small" x="380" y="184" text-anchor="middle">nginx, port 80</text>
+  <rect class="blue" x="600" y="130" width="220" height="100" rx="8"/>
+  <text class="strong" x="710" y="160" text-anchor="middle">beacon</text>
+  <text class="small" x="710" y="184" text-anchor="middle">Valkey, port 6379</text>
+  <path class="okline" d="M490 180 L596 180" marker-end="url(#arrowok)"/>
+  <text class="code" x="545" y="170" text-anchor="middle">127.0.0.1:6379</text>
+  <text class="small" x="545" y="270" text-anchor="middle">one address, one set of ports, one host name: outpost</text>
+</svg>

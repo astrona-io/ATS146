@@ -1,0 +1,150 @@
+# Knowledge check for module 10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats146-010-01
+course_id: ATS146
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-010/module-10
+  title: Networks
+placement:
+  position: after
+  reading: sections/section-010/module-10/course-100-summary.md
+questions:
+- id: ats146-010-01-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: List, create and inspect networks.
+  source_readings:
+  - sections/section-010/module-10/course-010-default-and-own-networks.md
+  prompt: Which command prints whether the network starfleet has DNS turned on, and nothing else?
+  options:
+  - id: a
+    text: podman network inspect starfleet --format '{{.DNSEnabled}}'
+    explanation: Correct. The template prints the one field.
+  - id: b
+    text: podman network ls
+    explanation: This lists the networks with their ID, name and driver, not the DNS setting.
+  - id: c
+    text: podman network create starfleet
+    explanation: This creates a network; it does not report settings.
+  correct_option: a
+  explanation: podman network inspect prints the settings of a network, and --format picks the DNSEnabled field.
+- id: ats146-010-01-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why the default network has no name lookups.
+  source_readings:
+  - sections/section-010/module-10/course-010-default-and-own-networks.md
+  prompt: Two containers run on the default network podman. One cannot reach the other by its container name. Why?
+  options:
+  - id: a
+    text: The containers need published ports to talk to each other.
+    explanation: Published ports are for the host and the outside world, not for traffic between containers.
+  - id: b
+    text: The default network has DNS turned off.
+    explanation: Correct. dns_enabled is false on the network podman.
+  - id: c
+    text: Container names are only valid on the host.
+    explanation: Names work fine on a network with DNS turned on.
+  correct_option: b
+  explanation: 'Podman keeps the default network like the default network of Docker: no name lookups. Networks you create have DNS turned on.'
+- id: ats146-010-01-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: List, create and inspect networks.
+  source_readings:
+  - sections/section-010/module-10/course-010-default-and-own-networks.md
+  prompt: You run `podman network create starfleet` with no other options. Which statement is true?
+  options:
+  - id: a
+    text: The network has DNS turned off until you add --dns.
+    explanation: DNS is on by default; --disable-dns turns it off.
+  - id: b
+    text: The network has no route to the outside world.
+    explanation: That needs --internal.
+  - id: c
+    text: The network uses the bridge driver and has DNS turned on.
+    explanation: Correct. Both are the defaults for a new network.
+  correct_option: c
+  explanation: A new network gets the bridge driver, a free subnet and DNS turned on.
+- id: ats146-010-01-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Reach a container by name on a network.
+  source_readings:
+  - sections/section-010/module-10/course-020-find-each-other-by-name.md
+  prompt: Which program answers name lookups for containers on a Podman network with DNS turned on?
+  options:
+  - id: a
+    text: aardvark-dns
+    explanation: Correct. It listens on the gateway address of the network.
+  - id: b
+    text: netavark
+    explanation: netavark creates the bridge and the addresses; it does not answer lookups.
+  - id: c
+    text: conmon
+    explanation: conmon watches one container and keeps its output.
+  correct_option: a
+  explanation: Podman starts aardvark-dns on the gateway of each network with DNS turned on and writes that address into /etc/resolv.conf of every container on it.
+- id: ats146-010-01-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Reach a container by name on a network.
+  source_readings:
+  - sections/section-010/module-10/course-020-find-each-other-by-name.md
+  prompt: An application container reaches its database at the IP address 10.89.0.2. After the database container was removed and created again, the application fails. What is the better setup?
+  options:
+  - id: a
+    text: Create the database again until it gets 10.89.0.2.
+    explanation: Podman hands out addresses freely; there is no guarantee.
+  - id: b
+    text: Put both containers on one network you created and use the database container name as host.
+    explanation: Correct. The name always answers with the current address.
+  - id: c
+    text: Publish the database port on the host with -p.
+    explanation: That opens the database to the host and outside world and still does not fix the address.
+  correct_option: b
+  explanation: Container addresses change when a container is created again; aardvark-dns always answers the name with the current address.
+- id: ats146-010-01-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Attach and detach a running container.
+  source_readings:
+  - sections/section-010/module-10/course-020-find-each-other-by-name.md
+  prompt: The container bridge runs on the network starfleet. Which command takes it off that network without stopping it?
+  options:
+  - id: a
+    text: podman network rm starfleet
+    explanation: This fails while a container uses the network.
+  - id: b
+    text: podman stop bridge
+    explanation: This stops the container.
+  - id: c
+    text: podman network disconnect starfleet bridge
+    explanation: Correct. The container keeps running without its network card on starfleet.
+  correct_option: c
+  explanation: podman network disconnect removes one container from one network; podman network connect attaches it again.
+- id: ats146-010-01-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: List, create and inspect networks.
+  source_readings:
+  - sections/section-010/module-10/course-010-default-and-own-networks.md
+  - sections/section-010/module-10/course-020-find-each-other-by-name.md
+  prompt: '`podman network rm starfleet` fails. Two containers still run on the network. What do you do?'
+  options:
+  - id: a
+    text: Remove or disconnect the containers first, then remove the network.
+    explanation: Correct. A network can be removed only when no container uses it.
+  - id: b
+    text: Run the command again with sudo.
+    explanation: sudo works on root's networks, not on yours.
+  - id: c
+    text: Run podman network prune.
+    explanation: prune also skips networks that containers use.
+  correct_option: a
+  explanation: Podman refuses to remove a network that containers use, so remove the containers first.

@@ -1,0 +1,184 @@
+# Course manifest for ATS146 - Podman Fundamentals: Networking And Pods.
+#
+# One entry per module under `modules:`, in section order. A module lists its
+# landing page (course-000.md), its parts (course-0N0-*.md) and, right after
+# the part a lab practises, the lab's question.md, the `type: lab` entry and
+# the lab's solution.md. The summary page and the knowledge check come last.
+# The first module of the section opens with the section introduction.
+# The final domain quiz closes the course. Playgrounds are not listed: the
+# playground marker on the landing page shows them.
+#
+# Every `path:` is relative to this file.
+training:
+  id: ATS146
+  title: 'Podman Fundamentals: Networking And Pods'
+  description: Podman networks and name resolution, publishing ports, the pod idea, and running related
+    containers together in a pod.
+modules:
+- id: module-intro
+  title: Introduction
+  description: Who the course is for, how to set up your machine and how the course is made.
+  content:
+  - type: reading
+    title: Introduction
+    path: sections/intro/00-introduction.md
+  - type: reading
+    title: Welcome To The Course
+    path: sections/intro/10-welcome.md
+  - type: reading
+    title: Get Your Machine Ready
+    path: sections/intro/20-get-your-machine-ready.md
+  - type: reading
+    title: How This Course Is Made
+    path: sections/intro/30-how-this-course-is-made.md
+- id: module-010-01
+  title: Networks
+  description: Create and inspect networks, and let containers find each other by name with aardvark-dns.
+  content:
+  - type: reading
+    title: Networking And Pods
+    path: sections/section-010/00-introduction.md
+  - type: reading
+    title: Networks
+    path: sections/section-010/module-10/course-000.md
+  - type: reading
+    title: The Default Network And Your Own
+    path: sections/section-010/module-10/course-010-default-and-own-networks.md
+  - type: reading
+    title: Containers Find Each Other By Name
+    path: sections/section-010/module-10/course-020-find-each-other-by-name.md
+  - type: reading
+    title: Connect An Application To Its Database By Name — Task
+    path: sections/section-010/module-10/labs/lab-01/question.md
+  - type: lab
+    title: Connect An Application To Its Database By Name
+    path: sections/section-010/module-10/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: podman-networks
+    task_kind: build
+    learning_goals:
+    - Create a network and run a PostgreSQL database and an app container on it that reaches the database
+      by name.
+    tags:
+    - podman
+    - podman-networks
+  - type: reading
+    title: Connect An Application To Its Database By Name — Solution
+    path: sections/section-010/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-10/course-100-summary.md
+  - type: quiz
+    title: Networks Knowledge Check
+    path: sections/section-010/module-10/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-010-02
+  title: Ports And Common Setups
+  description: Publish container ports with -p, read them with podman port, and choose between bridge,
+    pasta, host and none.
+  content:
+  - type: reading
+    title: Ports And Common Setups
+    path: sections/section-010/module-20/course-000.md
+  - type: reading
+    title: Publish A Port
+    path: sections/section-010/module-20/course-010-publish-a-port.md
+  - type: reading
+    title: Common Setups
+    path: sections/section-010/module-20/course-020-common-setups.md
+  - type: reading
+    title: Publish The Web Front And Keep The Cache Private — Task
+    path: sections/section-010/module-20/labs/lab-01/question.md
+  - type: lab
+    title: Publish The Web Front And Keep The Cache Private
+    path: sections/section-010/module-20/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: podman-ports
+    task_kind: build
+    learning_goals:
+    - Publish one service on a host port, keep another reachable only by name on the network, and save
+      the port mapping.
+    tags:
+    - podman
+    - podman-ports
+  - type: reading
+    title: Publish The Web Front And Keep The Cache Private — Solution
+    path: sections/section-010/module-20/labs/lab-01/solution.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-20/course-100-summary.md
+  - type: quiz
+    title: Ports And Common Setups Knowledge Check
+    path: sections/section-010/module-20/quiz.yaml
+    question_count: 7
+    pass_score: 70
+- id: module-010-03
+  title: What Is A Pod?
+  description: The Kubernetes pod idea, the namespaces a pod shares, localhost between containers, and
+    the infra container.
+  content:
+  - type: reading
+    title: What Is A Pod?
+    path: sections/section-010/module-30/course-000.md
+  - type: reading
+    title: The Pod Idea
+    path: sections/section-010/module-30/course-010-the-pod-idea.md
+  - type: reading
+    title: What A Pod Shares
+    path: sections/section-010/module-30/course-020-what-a-pod-shares.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-30/course-100-summary.md
+  - type: quiz
+    title: What Is A Pod? Knowledge Check
+    path: sections/section-010/module-30/quiz.yaml
+    question_count: 8
+    pass_score: 70
+- id: module-010-04
+  title: Working With Pods
+  description: Create a pod with published ports, run containers in it, and stop, start and remove the
+    whole group.
+  content:
+  - type: reading
+    title: Working With Pods
+    path: sections/section-010/module-40/course-000.md
+  - type: reading
+    title: Create And Fill A Pod
+    path: sections/section-010/module-40/course-010-create-and-fill-a-pod.md
+  - type: reading
+    title: Run An Application And Its Cache In One Pod — Task
+    path: sections/section-010/module-40/labs/lab-01/question.md
+  - type: lab
+    title: Run An Application And Its Cache In One Pod
+    path: sections/section-010/module-40/labs/lab-01
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: podman-pods
+    task_kind: build
+    learning_goals:
+    - Create a pod with a published port and run nginx and Valkey in it so that they talk over localhost.
+    tags:
+    - podman
+    - podman-pods
+  - type: reading
+    title: Run An Application And Its Cache In One Pod — Solution
+    path: sections/section-010/module-40/labs/lab-01/solution.md
+  - type: reading
+    title: The Life Of A Pod
+    path: sections/section-010/module-40/course-020-the-life-of-a-pod.md
+  - type: reading
+    title: Summary
+    path: sections/section-010/module-40/course-100-summary.md
+  - type: quiz
+    title: Working With Pods Knowledge Check
+    path: sections/section-010/module-40/quiz.yaml
+    question_count: 7
+    pass_score: 70
+  - type: quiz
+    title: Final Domain Quiz
+    path: sections/final-domain-quiz.yaml
+    question_count: 16
+    pass_score: 70

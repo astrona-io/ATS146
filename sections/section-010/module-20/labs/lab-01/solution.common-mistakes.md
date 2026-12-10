@@ -3,36 +3,42 @@ title: Common mistakes
 order: 30
 summary: The mistakes the checks reject, with the symptom and the fix for each.
 ---
-# Publish The Web Front And Keep The Cache Private — Common Mistakes
+# Build An Internal Network With A Fixed Cache Address — Common Mistakes
 
 These are the mistakes that make a check fail, with what you see and how to fix it.
 
-## Host and container port swapped
+## A network without --internal
 
-Symptom: `published` fails with "must publish container port 80 on host port 8146".
+Symptom: `network` fails with "must be an internal network".
 
-`-p 80:8146` asks for host port 80, which a rootless container may not use, and container port 8146, where nginx does not listen. The host port comes first: `-p 8146:80`. Remove the container and run it again.
+The internal setting is fixed when the network is created. Remove the containers on it, remove the network with `podman network rm deepspace-146`, and create it again with `--internal`.
 
-## Published on localhost only
+## The wrong subnet or gateway
 
-Symptom: `published` fails with "must listen on every host address".
+Symptom: `network` fails with "must use the subnet 10.146.0.0/24 with the gateway 10.146.0.1".
 
-`-p 127.0.0.1:8146:80` listens on the loopback address only. The task asks for every host address, so use `-p 8146:80`.
+Create the network again with both `--subnet 10.146.0.0/24` and `--gateway 10.146.0.1`.
 
-## A published cache
+## DNS turned off
 
-Symptom: `private` fails with "must not publish any port on the host".
+Symptom: `network` fails with "must have DNS turned on", and `by-alias` fails because `nc` prints `bad address`.
 
-`-p 6379:6379` or `-P` on `beacon-146` publishes the cache. Run it again without them.
+`--disable-dns` removes name lookups. Create the network again without it.
 
-## A container on the wrong network
+## The address or the name missing
 
-Symptom: a check fails with "must be on the network starfleet-146", or `private` fails with "does not answer by name".
+Symptom: `cache` fails with "must have the address 10.146.0.10" or "must have the extra name cache-146".
 
-Without `--network starfleet-146`, the container uses `pasta` and has no name on the network. Run it again with `--network starfleet-146`.
+Both are set when the container is created. Remove `cargo-146` with `podman rm -f cargo-146` and run it again with `--ip 10.146.0.10 --network-alias cache-146`.
 
-## The wrong port file
+## The address is already taken
 
-Symptom: `port-file` fails.
+Symptom: `podman run` fails with `IPAM error: requested ip address 10.146.0.10 is already allocated`.
 
-The file must be `~/ports-146.txt` and hold the output of `podman port bridge-146`, not `podman ps`. If you created `bridge-146` again after you saved the file, save the file again.
+Another container on the network holds the address, often an old copy of `cargo-146`. Remove it first.
+
+## Using sudo
+
+Symptom: every check fails with "Missing ...".
+
+`sudo podman` creates the objects in root's store. Remove them with `sudo podman rm -f` and `sudo podman network rm`, then run the commands again as `student`.

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">Rootless port forwarders</title>
+  <desc id="desc">Two paths from a host port into a rootless container. Host port 8146 is held by pasta, which forwards into the network namespace of relay, a container in pasta mode. Host port 8246 is held by rootlessport, which forwards into the rootless network namespace, where the bridge podman1 connects to beacon on the network starfleet.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .blue { fill: #e6f0fb; stroke: #2b6cb0; }
+    .box, .ask, .ok, .drop, .blue { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="frame" x="20" y="30" width="820" height="330" rx="12"/>
+  <text class="label" x="36" y="22">host, user student</text>
+  <rect class="box" x="40" y="70" width="170" height="60" rx="8"/>
+  <text class="strong" x="125" y="96" text-anchor="middle">host port 8146</text>
+  <text class="code" x="125" y="118" text-anchor="middle">127.0.0.1</text>
+  <rect class="ask" x="260" y="70" width="170" height="60" rx="8"/>
+  <text class="strong" x="345" y="96" text-anchor="middle">pasta</text>
+  <text class="small" x="345" y="118" text-anchor="middle">one per container</text>
+  <rect class="ok" x="480" y="60" width="340" height="80" rx="8"/>
+  <text class="strong" x="650" y="86" text-anchor="middle">relay</text>
+  <text class="small" x="650" y="108" text-anchor="middle">own network namespace (pasta mode)</text>
+  <path class="okline" d="M210 100 L256 100" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M430 100 L476 100" marker-end="url(#arrowok)"/>
+  <rect class="box" x="40" y="220" width="170" height="60" rx="8"/>
+  <text class="strong" x="125" y="246" text-anchor="middle">host port 8246</text>
+  <text class="code" x="125" y="268" text-anchor="middle">*</text>
+  <rect class="ask" x="260" y="220" width="170" height="60" rx="8"/>
+  <text class="strong" x="345" y="246" text-anchor="middle">rootlessport</text>
+  <text class="small" x="345" y="268" text-anchor="middle">one per container</text>
+  <rect class="frame" x="480" y="190" width="340" height="150" rx="12"/>
+  <text class="label" x="496" y="182">rootless network namespace</text>
+  <rect class="blue" x="500" y="210" width="130" height="60" rx="8"/>
+  <text class="strong" x="565" y="236" text-anchor="middle">podman1</text>
+  <text class="code" x="565" y="258" text-anchor="middle">10.89.0.1</text>
+  <rect class="ok" x="660" y="210" width="140" height="60" rx="8"/>
+  <text class="strong" x="730" y="236" text-anchor="middle">beacon</text>
+  <text class="code" x="730" y="258" text-anchor="middle">starfleet</text>
+  <path class="okline" d="M210 250 L256 250" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M430 250 L496 240" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M630 240 L656 240" marker-end="url(#arrowok)"/>
+  <text class="small" x="650" y="318" text-anchor="middle">pasta also connects this namespace to the host</text>
+</svg>

@@ -1,51 +1,51 @@
 ---
 learning_objectives:
-- Publish a container port on the host and keep another container private
+- Build an internal network with a fixed subnet and a container on a fixed address
 ---
-# Playground Guide: Ports And Common Setups
+# Playground Guide: DNS, Internal Networks, Custom Subnets And Static IPs
 
-You work in a shell on a Fedora 45 virtual machine, logged in as `student`. Podman is installed, and the images `docker.io/library/nginx:1.30.8-alpine`, `docker.io/valkey/valkey:9.2.1-alpine` and `docker.io/library/busybox:1.37.0` are in your store. Keep this shell open while you work through the pages of the module.
+You work in a shell on a Fedora 45 virtual machine, logged in as `student`. Podman is installed, and the images `docker.io/valkey/valkey:9.2.1-alpine` and `docker.io/library/busybox:1.37.0` are in your store. Keep this shell open while you work through the pages of the module.
 
-## Publish and read ports
+## Choose the subnet and pin an address
 
 ```sh
-podman run -d --name web -p 8146:80 docker.io/library/nginx:1.30.8-alpine
-curl -s http://localhost:8146 | grep title
-podman port web
-podman port web 80
-podman ps --format '{{.Names}} {{.Ports}}'
-podman run -d --name local -p 127.0.0.1:8246:80 docker.io/library/nginx:1.30.8-alpine
-podman run -d --name random -p 80 docker.io/library/nginx:1.30.8-alpine
-podman port --all
-podman run -d --name low -p 80:80 docker.io/library/nginx:1.30.8-alpine
-podman rm -f web local random low
+podman network create --subnet 10.146.0.0/24 --gateway 10.146.0.1 \
+  --ip-range 10.146.0.128/25 deepspace
+podman run --rm --network deepspace docker.io/library/busybox:1.37.0 ip -o -4 addr show eth0
+podman run -d --name cargo --network deepspace --ip 10.146.0.10 \
+  --network-alias cache docker.io/valkey/valkey:9.2.1-alpine
+podman run --rm --network deepspace docker.io/library/busybox:1.37.0 nc -z -v -w 3 cache 6379
+podman run --rm --network deepspace --ip 10.146.0.10 docker.io/library/busybox:1.37.0 true
+podman rm -f cargo
+podman network rm deepspace
 ```
 
-## Compare the setups
+## Cut a network off from the outside
 
 ```sh
-podman run --rm --network none docker.io/library/busybox:1.37.0 ip -o addr
-podman run --rm --network host docker.io/library/busybox:1.37.0 ip -o -4 addr
-ip -o -4 addr
+podman network create --internal outpost
+podman network inspect outpost --format '{{.Internal}} {{.DNSEnabled}}'
+podman run -d --name beacon --network outpost docker.io/valkey/valkey:9.2.1-alpine
+podman run --rm --network outpost docker.io/library/busybox:1.37.0 nc -z -v -w 3 beacon 6379
+podman run --rm --network outpost docker.io/library/busybox:1.37.0 wget -T 3 -q -O- http://1.1.1.1
+podman rm -f beacon
+podman network rm outpost
 ```
 
-## A published front and a private cache
+## Change name lookups
 
 ```sh
-podman network create starfleet
-podman run -d --name beacon --network starfleet docker.io/valkey/valkey:9.2.1-alpine
-podman run -d --name web --network starfleet -p 8146:80 docker.io/library/nginx:1.30.8-alpine
-podman ps --format '{{.Names}} {{.Ports}}'
-curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8146
-curl -sS http://127.0.0.1:6379
-podman run --rm --network starfleet docker.io/valkey/valkey:9.2.1-alpine valkey-cli -h beacon ping
-podman rm -f web beacon
-podman network rm starfleet
+podman network create --internal --disable-dns quiet
+podman network create --dns 9.9.9.9 relay
+podman network update --dns-add 149.112.112.112 relay
+podman network inspect quiet relay --format '{{.Name}} {{.DNSEnabled}} {{.NetworkDNSServers}}'
+podman run --rm --add-host probe:10.146.0.99 docker.io/library/busybox:1.37.0 grep probe /etc/hosts
+podman network rm quiet relay
 ```
 
 ## Common pitfalls
 
 > [!WARNING]
-> - `-p` takes the host port first; `podman port` prints the container port first.
-> - Rootless containers cannot publish host ports below 1024.
-> - A port in the `PORTS` column without an arrow is not published.
+> - A fixed address must lie inside the subnet and must be free.
+> - An internal network has no way out, but a published port still lets the host in.
+> - DNS on or off is fixed when the network is created.

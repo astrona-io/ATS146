@@ -1,168 +1,130 @@
-# Knowledge check for module 30. Contract: scripts/ci/question-bank.schema.json.
+# Knowledge check for section-010/module-30. Contract: scripts/ci/question-bank.schema.json.
 # Keep question ids stable once published.
 schema_version: 1
 kind: question_bank
-id: ats146-010-03
+id: ats146-010-06
 course_id: ATS146
 status: alpha
 provenance: Original practice material written for this course; not official exam questions.
 scope:
   type: module
   id: section-010/module-30
-  title: What Is A Pod?
+  title: Troubleshoot Container Connectivity
 placement:
   position: after
   reading: sections/section-010/module-30/course-100-summary.md
 questions:
-- id: ats146-010-03-q01
+- id: ats146-010-06-q01
   type: single_choice
   difficulty: beginner
-  learning_objective: Explain what a pod is.
+  learning_objective: Tell a name lookup fault from a network fault and from a port fault.
   source_readings:
-  - sections/section-010/module-30/course-010-the-pod-idea.md
-  prompt: What is a pod in Podman?
+  - sections/section-010/module-30/course-010-a-connectivity-checklist.md
+  prompt: 'nc -z -w 3 cargo 6379 prints "nc: bad address ''cargo''". What failed?'
   options:
   - id: a
-    text: A group of one or more containers that Podman runs as one unit and that share some namespaces.
-    explanation: Correct. The containers are created, started, stopped and removed together.
+    text: The name lookup; no connection was tried.
+    explanation: Correct. bad address means the name could not be turned into an address.
   - id: b
-    text: A container image that holds several programs.
-    explanation: A pod holds several containers, each from its own image.
+    text: Valkey in cargo is not listening on port 6379.
+    explanation: The port was never tried, because the name had no address.
   - id: c
-    text: A network with DNS turned on.
-    explanation: A network connects containers; a pod groups them.
+    text: The published port of cargo is wrong.
+    explanation: Published ports play no part in a connection between containers.
   correct_option: a
-  explanation: A pod groups containers that share some namespaces, mainly the network namespace, and run as one unit.
-- id: ats146-010-03-q02
+  explanation: BusyBox nc prints bad address when the name lookup fails, before it connects.
+- id: ats146-010-06-q02
   type: single_choice
   difficulty: beginner
-  learning_objective: Explain what a pod is.
+  learning_objective: Check a connection between containers step by step.
   source_readings:
-  - sections/section-010/module-30/course-010-the-pod-idea.md
-  prompt: Where does the pod idea come from?
+  - sections/section-010/module-30/course-010-a-connectivity-checklist.md
+  prompt: Which command shows that the container bridge uses pasta instead of the network starfleet?
   options:
   - id: a
-    text: systemd, which groups services into pods.
-    explanation: systemd has units and slices, not pods.
+    text: podman port bridge
+    explanation: This shows published ports, not the network mode.
   - id: b
-    text: Kubernetes, where the pod is the smallest unit you run.
-    explanation: Correct. Podman, short for pod manager, uses the same model on one machine.
+    text: podman network ls
+    explanation: This lists networks, not which container uses them.
   - id: c
-    text: Docker Compose files.
-    explanation: Compose describes services, not pods.
-  correct_option: b
-  explanation: Kubernetes runs every container inside a pod; Podman brings the same model to a single machine.
-- id: ats146-010-03-q03
-  type: single_choice
-  difficulty: beginner
-  learning_objective: Explain why containers in a pod reach each other on localhost.
-  source_readings:
-  - sections/section-010/module-30/course-020-what-a-pod-shares.md
-  prompt: A web server and a cache run in the same pod. How does the web server reach the cache on port 6379?
-  options:
-  - id: a
-    text: Only through a port published on the host.
-    explanation: Publishing is for the host side; inside the pod, localhost works.
-  - id: b
-    text: By the name of a network the pod must join first.
-    explanation: No network or DNS name is needed inside a pod.
-  - id: c
-    text: At 127.0.0.1:6379, because both share one network namespace.
-    explanation: Correct. The pod looks like one machine to them.
+    text: podman inspect bridge --format '{{.HostConfig.NetworkMode}}'
+    explanation: Correct. It prints pasta for a rootless container started without --network.
   correct_option: c
-  explanation: 'The containers of a pod share the net namespace: one address, one set of ports, one localhost.'
-- id: ats146-010-03-q04
+  explanation: podman inspect shows the network mode and the networks of a container.
+- id: ats146-010-06-q03
   type: single_choice
   difficulty: beginner
-  learning_objective: Explain which namespaces the containers of a pod share.
+  learning_objective: Check which port a server listens on and which host port points to it.
   source_readings:
-  - sections/section-010/module-30/course-020-what-a-pod-shares.md
-  prompt: Which namespaces do the containers of a new Podman pod share by default?
+  - sections/section-010/module-30/course-010-a-connectivity-checklist.md
+  prompt: 'curl to a published port prints "Recv failure: Connection reset by peer". What is the most likely cause?'
   options:
   - id: a
-    text: net, ipc and uts
-    explanation: Correct. podman pod inspect lists them under SharedNamespaces.
+    text: The network has DNS turned off.
+    explanation: curl used an address, not a container name, so DNS is not involved.
   - id: b
-    text: mount and pid
-    explanation: Each container keeps its own files and its own processes by default.
+    text: The published port points to a container port where nothing listens.
+    explanation: Correct. The host port accepts the connection, but nothing answers behind it.
   - id: c
-    text: Every namespace, so the containers are one container.
-    explanation: Each container keeps its own image, files and processes.
-  correct_option: a
-  explanation: By default a pod shares the network, ipc and uts namespaces; --share changes the list.
-- id: ats146-010-03-q05
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Explain which namespaces the containers of a pod share.
-  source_readings:
-  - sections/section-010/module-30/course-020-what-a-pod-shares.md
-  prompt: Two nginx containers in one pod both listen on port 80. The second one fails to start. Why?
-  options:
-  - id: a
-    text: Port 80 is below 1024, so rootless containers cannot use it.
-    explanation: Inside the container namespace any port is allowed; the clash is with the other container.
-  - id: b
-    text: The containers share one network namespace, so only one program can listen on port 80.
-    explanation: Correct. A pod has one set of ports.
-  - id: c
-    text: A pod may hold only one container from each image.
-    explanation: A pod can hold several containers from the same image.
+    text: The host port is used by another program.
+    explanation: Then podman run would have failed when it tried to publish the port.
   correct_option: b
-  explanation: One network namespace means one set of ports, as on one computer.
-- id: ats146-010-03-q06
+  explanation: Compare podman port with netstat -tln inside the container.
+- id: ats146-010-06-q04
   type: single_choice
   difficulty: beginner
-  learning_objective: Explain what the infra container does.
+  learning_objective: Fix a network without DNS.
   source_readings:
-  - sections/section-010/module-30/course-020-what-a-pod-shares.md
-  prompt: What is the job of the infra container of a pod?
+  - sections/section-010/module-30/course-020-fix-common-faults.md
+  prompt: A network was created with --disable-dns. How do you get name lookups on it?
   options:
   - id: a
-    text: It runs the main application of the pod.
-    explanation: The application runs in its own container.
+    text: Remove the network and create it again without --disable-dns.
+    explanation: Correct. The DNS setting is fixed when the network is created.
   - id: b
-    text: It answers DNS lookups for the pod.
-    explanation: aardvark-dns answers lookups on networks; the infra container only holds namespaces.
+    text: podman network update --dns-add with the gateway address.
+    explanation: This only changes the list of DNS servers.
   - id: c
-    text: It keeps the shared namespaces of the pod alive while other containers start and stop.
-    explanation: Correct. It runs catatonit, which only waits.
+    text: Restart every container on the network.
+    explanation: A restart does not change the network settings.
+  correct_option: a
+  explanation: podman network rm -f removes the network and its containers; create it again and run the containers again.
+- id: ats146-010-06-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Fix a container on the wrong network.
+  source_readings:
+  - sections/section-010/module-30/course-020-fix-common-faults.md
+  prompt: 'podman network connect starfleet bridge fails with "Error: "pasta" is not supported: invalid network mode". What is the fix?'
+  options:
+  - id: a
+    text: Run the command again with sudo.
+    explanation: sudo works with root's store, where bridge does not exist.
+  - id: b
+    text: Disconnect bridge from pasta first.
+    explanation: pasta is a network mode, not a network you can disconnect from.
+  - id: c
+    text: Remove bridge and run it again with --network starfleet.
+    explanation: Correct. The network mode is fixed when the container is created.
   correct_option: c
-  explanation: Namespaces exist only while a process lives in them; the infra container is that process.
-- id: ats146-010-03-q07
+  explanation: podman network connect works only for containers in bridge mode.
+- id: ats146-010-06-q06
   type: single_choice
-  difficulty: intermediate
-  learning_objective: Explain why ports are published on the pod.
+  difficulty: beginner
+  learning_objective: Fix a published port that points to the wrong container port.
   source_readings:
-  - sections/section-010/module-30/course-020-what-a-pod-shares.md
-  prompt: You run `podman run -d --pod outpost -p 9000:80 nginx...` and Podman refuses. What is the fix?
+  - sections/section-010/module-30/course-020-fix-common-faults.md
+  prompt: web was started with -p 127.0.0.1:8146:8080, but nginx listens on port 80. Which command does the fix need after podman rm -f web?
   options:
   - id: a
-    text: 'Publish the port when the pod is created: podman pod create -p 9000:80.'
-    explanation: Correct. The pod owns the network namespace and its ports.
+    text: podman run -d --name web -p 127.0.0.1:8080:80 docker.io/library/nginx:1.30.8-alpine
+    explanation: This changes the host port too; clients still expect 8146.
   - id: b
-    text: Add --network host to the container.
-    explanation: A container in a pod cannot choose its own network either.
+    text: podman run -d --name web -p 127.0.0.1:8146:80 docker.io/library/nginx:1.30.8-alpine
+    explanation: Correct. The host side stays, the container side becomes 80.
   - id: c
-    text: Run the container as root with sudo.
-    explanation: Root has its own store, and the rule is the same.
-  correct_option: a
-  explanation: Ports and the network belong to the pod, so they are set with podman pod create.
-- id: ats146-010-03-q08
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Explain when containers belong in one pod.
-  source_readings:
-  - sections/section-010/module-30/course-010-the-pod-idea.md
-  prompt: Several web applications use one shared PostgreSQL database. Where should the database run?
-  options:
-  - id: a
-    text: In every pod, as one copy per web application.
-    explanation: That gives each application its own database instead of one shared database.
-  - id: b
-    text: In its own container, reached by name over a network.
-    explanation: Correct. It is shared and must outlive any single application.
-  - id: c
-    text: In the pod of the first web application.
-    explanation: Then it would stop and be removed with that pod.
+    text: podman run -d --name web -p 8146:8080 docker.io/library/nginx:1.30.8-alpine
+    explanation: This keeps the wrong container port and listens on every address.
   correct_option: b
-  explanation: Put containers in one pod only when they live and die together; shared services run on their own.
+  explanation: In -p, the part after the last colon is the container port.

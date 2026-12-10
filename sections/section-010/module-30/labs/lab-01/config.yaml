@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-146-lab-010-03-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  # Fedora 45 (SELinux enforcing) with the pinned Podman 6.1.3 packages from
+  # the frozen release repository, the learner account and every course image
+  # already in place (podman layer of astrona-io/qcow2-base-image). This image
+  # block is the same in every lab and playground of the course; only the
+  # Podman install lab and playground of ATS142 start from plain Fedora Cloud 45.
+  type: qemu
+  qemu:
+  - image:
+      type: oci
+      source: ghcr.io/astrona-io/fedora-qcow2-image:45-podman-20261209-amd64
+      checksum: "sha256:e464ba5374f305c3265c5925c3c2a75979b16eb0170a7504524faf3dbc193b00"
+    arch: x86_64
+    cpus: 2
+    memoryMB: 4096
+    diskSizeGB: 20
+    display: false
+bootstrap:
+  init:
+  - name: seed-private-environment
+    type: file
+    source: vm/install.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: vm/verify-start.sh
+  - name: reference-result
+    type: file
+    source: vm/apply-solution.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: vm/wait-solved.sh
+validation:
+  scripts:
+  - name: dns
+    description: The network starfleet-146 has DNS turned on and the Valkey container cargo-146 runs on it
+    type: file
+    source: vm/validate-dns.sh
+    points: 3
+  - name: by-name
+    description: The container bridge-146 runs on starfleet-146 and reaches cargo-146 by name on port 6379
+    type: file
+    source: vm/validate-by-name.sh
+    points: 3
+  - name: published
+    description: The nginx container web-146 publishes container port 80 on 127.0.0.1:8146 and answers there
+    type: file
+    source: vm/validate-published.sh
+    points: 4

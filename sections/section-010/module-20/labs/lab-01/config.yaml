@@ -45,18 +45,18 @@ testing:
     source: vm/wait-solved.sh
 validation:
   scripts:
-  - name: published
-    description: The nginx container bridge-146 on starfleet-146 publishes container port 80 on host port 8146
+  - name: network
+    description: The internal network deepspace-146 uses the subnet 10.146.0.0/24 with the gateway 10.146.0.1 and has DNS turned on
     type: file
-    source: vm/validate-published.sh
+    source: vm/validate-network.sh
+    points: 3
+  - name: cache
+    description: The Valkey container cargo-146 runs on deepspace-146 at 10.146.0.10 with the extra name cache-146
+    type: file
+    source: vm/validate-cache.sh
+    points: 3
+  - name: by-alias
+    description: The container bridge-146 runs on deepspace-146 and reaches port 6379 at the name cache-146
+    type: file
+    source: vm/validate-by-alias.sh
     points: 4
-  - name: private
-    description: The Valkey container beacon-146 on starfleet-146 publishes no port and answers by name on the network
-    type: file
-    source: vm/validate-private.sh
-    points: 3
-  - name: port-file
-    description: ~/ports-146.txt holds the output of podman port bridge-146
-    type: file
-    source: vm/validate-port-file.sh
-    points: 3

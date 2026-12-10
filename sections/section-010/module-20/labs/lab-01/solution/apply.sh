@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Reference solution: publish the web front on host port 8146, keep the
-# cache private on the same network, and save the port mapping.
+# Reference solution: an internal network with a fixed subnet, the cache on
+# a fixed address with an extra name, and a client that uses that name.
 set -euo pipefail
 lab="ats-146-lab-010-02-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -8,6 +8,6 @@ if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
   exit 1
 fi
 source "$(dirname "$0")/../bootstrap/helpers.sh"
-as_student podman run -d --name bridge-146 --network starfleet-146 -p 8146:80 docker.io/library/nginx:1.30.8-alpine
-as_student podman run -d --name beacon-146 --network starfleet-146 docker.io/valkey/valkey:9.2.1-alpine
-as_student podman port bridge-146 | write_student_file ports-146.txt
+as_student podman network create --subnet 10.146.0.0/24 --gateway 10.146.0.1 --internal deepspace-146
+as_student podman run -d --name cargo-146 --network deepspace-146 --ip 10.146.0.10 --network-alias cache-146 docker.io/valkey/valkey:9.2.1-alpine
+as_student podman run -d --name bridge-146 --network deepspace-146 docker.io/library/busybox:1.37.0 sleep infinity

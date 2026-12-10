@@ -1,0 +1,168 @@
+# Knowledge check for section-030/module-10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats146-010-03
+course_id: ATS146
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-030/module-10
+  title: What Is A Pod?
+placement:
+  position: after
+  reading: sections/section-030/module-10/course-100-summary.md
+questions:
+- id: ats146-010-03-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what a pod is.
+  source_readings:
+  - sections/section-030/module-10/course-010-the-pod-idea.md
+  prompt: What is a pod in Podman?
+  options:
+  - id: a
+    text: A group of one or more containers that Podman runs as one unit and that share some namespaces.
+    explanation: Correct. The containers are created, started, stopped and removed together.
+  - id: b
+    text: A container image that holds several programs.
+    explanation: A pod holds several containers, each from its own image.
+  - id: c
+    text: A network with DNS turned on.
+    explanation: A network connects containers; a pod groups them.
+  correct_option: a
+  explanation: A pod groups containers that share some namespaces, mainly the network namespace, and run as one unit.
+- id: ats146-010-03-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what a pod is.
+  source_readings:
+  - sections/section-030/module-10/course-010-the-pod-idea.md
+  prompt: Where does the pod idea come from?
+  options:
+  - id: a
+    text: systemd, which groups services into pods.
+    explanation: systemd has units and slices, not pods.
+  - id: b
+    text: Kubernetes, where the pod is the smallest unit you run.
+    explanation: Correct. Podman, short for pod manager, uses the same model on one machine.
+  - id: c
+    text: Docker Compose files.
+    explanation: Compose describes services, not pods.
+  correct_option: b
+  explanation: Kubernetes runs every container inside a pod; Podman brings the same model to a single machine.
+- id: ats146-010-03-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why containers in a pod reach each other on localhost.
+  source_readings:
+  - sections/section-030/module-10/course-020-what-a-pod-shares.md
+  prompt: A web server and a cache run in the same pod. How does the web server reach the cache on port 6379?
+  options:
+  - id: a
+    text: Only through a port published on the host.
+    explanation: Publishing is for the host side; inside the pod, localhost works.
+  - id: b
+    text: By the name of a network the pod must join first.
+    explanation: No network or DNS name is needed inside a pod.
+  - id: c
+    text: At 127.0.0.1:6379, because both share one network namespace.
+    explanation: Correct. The pod looks like one machine to them.
+  correct_option: c
+  explanation: 'The containers of a pod share the net namespace: one address, one set of ports, one localhost.'
+- id: ats146-010-03-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain which namespaces the containers of a pod share.
+  source_readings:
+  - sections/section-030/module-10/course-020-what-a-pod-shares.md
+  prompt: Which namespaces do the containers of a new Podman pod share by default?
+  options:
+  - id: a
+    text: net, ipc and uts
+    explanation: Correct. podman pod inspect lists them under SharedNamespaces.
+  - id: b
+    text: mount and pid
+    explanation: Each container keeps its own files and its own processes by default.
+  - id: c
+    text: Every namespace, so the containers are one container.
+    explanation: Each container keeps its own image, files and processes.
+  correct_option: a
+  explanation: By default a pod shares the network, ipc and uts namespaces; --share changes the list.
+- id: ats146-010-03-q05
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain which namespaces the containers of a pod share.
+  source_readings:
+  - sections/section-030/module-10/course-020-what-a-pod-shares.md
+  prompt: Two nginx containers in one pod both listen on port 80. The second one fails to start. Why?
+  options:
+  - id: a
+    text: Port 80 is below 1024, so rootless containers cannot use it.
+    explanation: Inside the container namespace any port is allowed; the clash is with the other container.
+  - id: b
+    text: The containers share one network namespace, so only one program can listen on port 80.
+    explanation: Correct. A pod has one set of ports.
+  - id: c
+    text: A pod may hold only one container from each image.
+    explanation: A pod can hold several containers from the same image.
+  correct_option: b
+  explanation: One network namespace means one set of ports, as on one computer.
+- id: ats146-010-03-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain what the infra container does.
+  source_readings:
+  - sections/section-030/module-10/course-020-what-a-pod-shares.md
+  prompt: What is the job of the infra container of a pod?
+  options:
+  - id: a
+    text: It runs the main application of the pod.
+    explanation: The application runs in its own container.
+  - id: b
+    text: It answers DNS lookups for the pod.
+    explanation: aardvark-dns answers lookups on networks; the infra container only holds namespaces.
+  - id: c
+    text: It keeps the shared namespaces of the pod alive while other containers start and stop.
+    explanation: Correct. It runs catatonit, which only waits.
+  correct_option: c
+  explanation: Namespaces exist only while a process lives in them; the infra container is that process.
+- id: ats146-010-03-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why ports are published on the pod.
+  source_readings:
+  - sections/section-030/module-10/course-020-what-a-pod-shares.md
+  prompt: You run `podman run -d --pod outpost -p 9000:80 nginx...` and Podman refuses. What is the fix?
+  options:
+  - id: a
+    text: 'Publish the port when the pod is created: podman pod create -p 9000:80.'
+    explanation: Correct. The pod owns the network namespace and its ports.
+  - id: b
+    text: Add --network host to the container.
+    explanation: A container in a pod cannot choose its own network either.
+  - id: c
+    text: Run the container as root with sudo.
+    explanation: Root has its own store, and the rule is the same.
+  correct_option: a
+  explanation: Ports and the network belong to the pod, so they are set with podman pod create.
+- id: ats146-010-03-q08
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain when containers belong in one pod.
+  source_readings:
+  - sections/section-030/module-10/course-010-the-pod-idea.md
+  prompt: Several web applications use one shared PostgreSQL database. Where should the database run?
+  options:
+  - id: a
+    text: In every pod, as one copy per web application.
+    explanation: That gives each application its own database instead of one shared database.
+  - id: b
+    text: In its own container, reached by name over a network.
+    explanation: Correct. It is shared and must outlive any single application.
+  - id: c
+    text: In the pod of the first web application.
+    explanation: Then it would stop and be removed with that pod.
+  correct_option: b
+  explanation: Put containers in one pod only when they live and die together; shared services run on their own.

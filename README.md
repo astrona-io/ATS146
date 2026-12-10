@@ -12,15 +12,35 @@ You read how each idea works, try it in your own playground, and then prove it i
 
 ## What you will learn
 
+### Networks
+
 **Networks.** Create and inspect networks, see why the default network has no name resolution, and let containers find each other by name with aardvark-dns.
 
 - The Default Network And Your Own
 - Containers Find Each Other By Name
 
+**DNS, internal networks, custom subnets and static IPs.** Choose the subnet of a network, pin a container to a fixed address, cut a network off from the outside and change its DNS settings.
+
+- Custom Subnets And Static IPs
+- Internal Networks And DNS Settings
+
+**Troubleshoot container connectivity.** Check a broken connection in a fixed order and repair the faults you find.
+
+- A Connectivity Checklist
+- Fix Common Faults
+
+### Ports
+
 **Ports and common setups.** Publish container ports with `-p`, read them with `podman port`, and choose between bridge, pasta, host and no network.
 
 - Publish A Port
 - Common Setups
+
+**How rootless ports work.** The port forwarders `pasta` and `rootlessport`, finding the program behind a host port with `ss`, and UDP ports.
+
+- Two Port Forwarders
+
+### Pods
 
 **What is a pod?** The Kubernetes pod idea, the namespaces a pod shares, `localhost` between containers, and the infra container.
 
@@ -31,6 +51,11 @@ You read how each idea works, try it in your own playground, and then prove it i
 
 - Create And Fill A Pod
 - The Life Of A Pod
+
+**Infra container, init containers, selective namespace sharing, pod limits.** Name the infra container, choose what a pod shares, limit its memory and processor time, and run an init container first.
+
+- Shape The Pod
+- Init Containers
 
 ## How the course works
 

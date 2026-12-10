@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Lab: Fedora 45 with the pinned Podman, a systemd user session for
-# student, the nginx and Valkey images in the rootless store and the
-# network starfleet-146.
+# student and the Valkey and BusyBox images in the rootless store.
 set -euo pipefail
 lab="ats-146-lab-010-02-01"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -11,5 +10,4 @@ fi
 source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
-preload_image "$IMAGE_NGINX" "$IMAGE_VALKEY"
-as_student podman network exists starfleet-146 || as_student podman network create starfleet-146 >/dev/null
+preload_image "$IMAGE_VALKEY" "$IMAGE_BUSYBOX"

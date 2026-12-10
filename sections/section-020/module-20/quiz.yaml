@@ -1,0 +1,130 @@
+# Knowledge check for section-020/module-20. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats146-020-02
+course_id: ATS146
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-020/module-20
+  title: How Rootless Ports Work
+placement:
+  position: after
+  reading: sections/section-020/module-20/course-100-summary.md
+questions:
+- id: ats146-020-02-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Explain why a rootless container needs a port forwarder on the host.
+  source_readings:
+  - sections/section-020/module-20/course-010-two-port-forwarders.md
+  prompt: Why does Podman start a port forwarder for a rootless container that publishes a port?
+  options:
+  - id: a
+    text: A normal user cannot change the firewall of the host, so a program must open the host port and copy the traffic.
+    explanation: Correct. The forwarder runs as the user and listens on the host port like any server.
+  - id: b
+    text: The container image has no network tools.
+    explanation: The tools in the image play no part in publishing a port.
+  - id: c
+    text: Rootless containers cannot listen on any port inside their namespace.
+    explanation: Inside its own namespace a container may listen on any port.
+  correct_option: a
+  explanation: Rootful Podman writes firewall rules; rootless Podman uses a forwarder that runs as the user instead.
+- id: ats146-020-02-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the forwarder for each network mode.
+  source_readings:
+  - sections/section-020/module-20/course-010-two-port-forwarders.md
+  prompt: A rootless container started without --network publishes -p 8146:80. Which program holds host port 8146?
+  options:
+  - id: a
+    text: rootlessport
+    explanation: rootlessport serves containers on bridge networks.
+  - id: b
+    text: pasta
+    explanation: Correct. A container in pasta mode gets its own pasta process, which opens the published ports.
+  - id: c
+    text: aardvark-dns
+    explanation: aardvark-dns answers name lookups; it does not forward ports.
+  correct_option: b
+  explanation: Without --network a rootless container uses pasta, and pasta holds its published ports.
+- id: ats146-020-02-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Name the forwarder for each network mode.
+  source_readings:
+  - sections/section-020/module-20/course-010-two-port-forwarders.md
+  prompt: A rootless container on the bridge network starfleet publishes -p 8246:80. Which program holds host port 8246?
+  options:
+  - id: a
+    text: rootlessport
+    explanation: Correct. Podman starts one rootlessport process for the container.
+  - id: b
+    text: netavark
+    explanation: netavark sets up the network and exits; it does not hold the port.
+  - id: c
+    text: conmon
+    explanation: conmon watches the container process; it does not listen on published ports.
+  correct_option: a
+  explanation: Containers on rootless bridge networks get their published ports from rootlessport.
+- id: ats146-020-02-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Find the program that holds a host port.
+  source_readings:
+  - sections/section-020/module-20/course-010-two-port-forwarders.md
+  prompt: Which command shows the program behind every TCP port that listens on the host, for all users?
+  options:
+  - id: a
+    text: podman port --all
+    explanation: This shows the mappings of containers, not the program that holds each host port.
+  - id: b
+    text: ss -tln
+    explanation: Without -p and sudo, ss does not show the programs.
+  - id: c
+    text: sudo ss -tlnp
+    explanation: Correct. -p adds the program, and sudo lets ss see the programs of every user.
+  correct_option: c
+  explanation: ss -t picks TCP, -l listening sockets, -n numbers and -p the program.
+- id: ats146-020-02-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Publish a UDP port and explain the rootless network namespace.
+  source_readings:
+  - sections/section-020/module-20/course-010-two-port-forwarders.md
+  prompt: Which option publishes UDP port 5146 of a container on host port 5146?
+  options:
+  - id: a
+    text: -p 5146:5146
+    explanation: Without /udp, -p publishes TCP.
+  - id: b
+    text: -p 5146:5146/udp
+    explanation: Correct. /udp after the container port selects UDP.
+  - id: c
+    text: --expose 5146/udp
+    explanation: --expose only records the port in the container; it does not publish it.
+  correct_option: b
+  explanation: -p publishes TCP unless the container port ends in /udp.
+- id: ats146-020-02-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Publish a UDP port and explain the rootless network namespace.
+  source_readings:
+  - sections/section-020/module-20/course-010-two-port-forwarders.md
+  prompt: Where does the bridge podman1 of a rootless bridge network live?
+  options:
+  - id: a
+    text: On the host, next to its other network interfaces.
+    explanation: The host has no podman1; it cannot reach rootless bridge addresses directly.
+  - id: b
+    text: In the network namespace of each container.
+    explanation: The containers have their own eth0, not the bridge.
+  - id: c
+    text: In the rootless network namespace, which podman unshare --rootless-netns enters.
+    explanation: Correct. All rootless bridge networks of a user share that namespace.
+  correct_option: c
+  explanation: The rootless network namespace holds the bridges, which is why published ports need rootlessport.

@@ -1,149 +1,130 @@
-# Knowledge check for module 20. Contract: scripts/ci/question-bank.schema.json.
+# Knowledge check for section-010/module-20. Contract: scripts/ci/question-bank.schema.json.
 # Keep question ids stable once published.
 schema_version: 1
 kind: question_bank
-id: ats146-010-02
+id: ats146-010-05
 course_id: ATS146
 status: alpha
 provenance: Original practice material written for this course; not official exam questions.
 scope:
   type: module
   id: section-010/module-20
-  title: Ports And Common Setups
+  title: DNS, Internal Networks, Custom Subnets And Static IPs
 placement:
   position: after
   reading: sections/section-010/module-20/course-100-summary.md
 questions:
-- id: ats146-010-02-q01
+- id: ats146-010-05-q01
   type: single_choice
   difficulty: beginner
-  learning_objective: Publish a container port with -p.
+  learning_objective: Create a network with your own subnet, gateway and address range.
   source_readings:
-  - sections/section-010/module-20/course-010-publish-a-port.md
-  prompt: nginx listens on port 80 in the container. Which option lets the host reach it on port 8080?
+  - sections/section-010/module-20/course-010-custom-subnets-and-static-ips.md
+  prompt: A network is created with --subnet 10.146.0.0/24 --ip-range 10.146.0.128/25. Which address does a container without --ip get first?
   options:
   - id: a
-    text: -p 8080:80
-    explanation: Correct. The host port comes first, the container port second.
+    text: 10.146.0.2
+    explanation: That would be the first address after the gateway, but --ip-range limits automatic addresses to the upper half.
   - id: b
-    text: -p 80:8080
-    explanation: This asks for host port 80 and container port 8080, where nginx does not listen.
+    text: 10.146.0.129
+    explanation: Correct. Podman hands out addresses from the range 10.146.0.128/25, starting at .129.
   - id: c
-    text: --expose 8080
-    explanation: Exposing declares a port; it publishes nothing on the host.
-  correct_option: a
-  explanation: -p host:container makes Podman listen on the host port and forward to the container port.
-- id: ats146-010-02-q02
-  type: single_choice
-  difficulty: beginner
-  learning_objective: Read the mapping with podman port.
-  source_readings:
-  - sections/section-010/module-20/course-010-publish-a-port.md
-  prompt: '`podman port web` prints `80/tcp -> 0.0.0.0:8146`. What does it mean?'
-  options:
-  - id: a
-    text: Only programs on the host itself can connect to port 8146.
-    explanation: 0.0.0.0 means every host address; 127.0.0.1 would mean the host only.
-  - id: b
-    text: Container port 80 is reachable on host port 8146, on every host address.
-    explanation: Correct. podman port shows the container side first.
-  - id: c
-    text: Host port 80 forwards to container port 8146.
-    explanation: The container port comes first in podman port output.
+    text: 10.146.0.128
+    explanation: That is the first address of the range block, not the first one handed out.
   correct_option: b
-  explanation: podman port prints container port and protocol, then the host address and port.
-- id: ats146-010-02-q03
+  explanation: --ip-range limits the addresses Podman hands out on its own; the first container got 10.146.0.129.
+- id: ats146-010-05-q02
   type: single_choice
   difficulty: beginner
-  learning_objective: Bind a published port to one host address.
+  learning_objective: Give a container a fixed IP address and extra names.
   source_readings:
-  - sections/section-010/module-20/course-010-publish-a-port.md
-  prompt: An admin page in a container must be reachable from the host only, not from other computers. Which option fits?
+  - sections/section-010/module-20/course-010-custom-subnets-and-static-ips.md
+  prompt: Which option gives the container cargo the second name cache on the network deepspace?
   options:
   - id: a
-    text: -p 9090:80
-    explanation: This listens on every host address, so other computers can connect.
+    text: --add-host cache:10.146.0.10
+    explanation: This writes a line into /etc/hosts of the container itself; other containers do not see the name.
   - id: b
-    text: -P
-    explanation: This publishes every exposed port on random ports of every host address.
+    text: --hostname cache
+    explanation: This sets the host name inside the container, not a name that other containers look up.
   - id: c
-    text: -p 127.0.0.1:9090:80
-    explanation: Correct. The loopback address is reachable only from the host itself.
+    text: --network-alias cache
+    explanation: Correct. aardvark-dns answers for the alias on that network.
   correct_option: c
-  explanation: A host address in front of the host port limits where Podman listens.
-- id: ats146-010-02-q04
-  type: single_choice
-  difficulty: intermediate
-  learning_objective: Explain why a rootless container cannot publish a port below 1024.
-  source_readings:
-  - sections/section-010/module-20/course-010-publish-a-port.md
-  prompt: As a normal user, `podman run -p 80:80 ...` fails with "permission denied". What is the usual fix?
-  options:
-  - id: a
-    text: Publish a host port of 1024 or higher, for example -p 8080:80.
-    explanation: Correct. The container port can stay 80.
-  - id: b
-    text: Change the container port to 8080 with -p 80:8080.
-    explanation: The host port is the problem, not the container port.
-  - id: c
-    text: Turn SELinux off.
-    explanation: SELinux is not the cause; Linux reserves ports below 1024 for root.
-  correct_option: a
-  explanation: Ports below 1024 are privileged on the host; rootless Podman runs with your rights.
-- id: ats146-010-02-q05
+  explanation: --network-alias adds an extra name on the network, and aardvark-dns answers for it.
+- id: ats146-010-05-q03
   type: single_choice
   difficulty: beginner
-  learning_objective: Choose a network setup.
+  learning_objective: Give a container a fixed IP address and extra names.
   source_readings:
-  - sections/section-010/module-20/course-020-common-setups.md
-  prompt: A batch job only reads and writes files and must not use the network at all. Which option fits?
+  - sections/section-010/module-20/course-010-custom-subnets-and-static-ips.md
+  prompt: podman run --ip 10.146.0.10 fails with "IPAM error ... is already allocated". What is the fix?
   options:
   - id: a
-    text: --network podman
-    explanation: This connects the container to the default bridge network.
+    text: Remove the container that holds the address, then run the command again.
+    explanation: Correct. A fixed address belongs to one container at a time, even a stopped one.
   - id: b
-    text: --network none
-    explanation: Correct. The container has only the loopback interface.
+    text: Add --ip-range 10.146.0.0/24 to podman run.
+    explanation: --ip-range is an option of podman network create, and it does not free a taken address.
   - id: c
-    text: --network host
-    explanation: This shares the host network with no isolation.
+    text: Run podman network update to reload the network.
+    explanation: Updating the network does not release an address held by a container.
+  correct_option: a
+  explanation: The IP address management of netavark hands each address to one container only.
+- id: ats146-010-05-q04
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Create an internal network and explain what it blocks and what still works.
+  source_readings:
+  - sections/section-010/module-20/course-020-internal-networks-and-dns-settings.md
+  prompt: Two containers run on a network created with --internal. What still works?
+  options:
+  - id: a
+    text: Downloading a file from the internet inside a container.
+    explanation: An internal network has no route to the outside.
+  - id: b
+    text: Reaching the other container by its name.
+    explanation: Correct. aardvark-dns still answers for container names on an internal network.
+  - id: c
+    text: Looking up podman.io inside a container.
+    explanation: aardvark-dns does not pass unknown names on, so the lookup returns NXDOMAIN.
   correct_option: b
-  explanation: --network none leaves only lo inside the container.
-- id: ats146-010-02-q06
+  explanation: An internal network removes the way out; traffic and name lookups between its containers still work.
+- id: ats146-010-05-q05
   type: single_choice
   difficulty: beginner
-  learning_objective: Choose a network setup.
+  learning_objective: Create an internal network and explain what it blocks and what still works.
   source_readings:
-  - sections/section-010/module-20/course-020-common-setups.md
-  prompt: Which statement about `--network host` is true?
+  - sections/section-010/module-20/course-020-internal-networks-and-dns-settings.md
+  prompt: A web container runs on an internal network with -p 8080:80. Can a browser on the host reach it on port 8080?
   options:
   - id: a
-    text: The container gets its own address and name lookups.
-    explanation: That describes a bridge network you created.
+    text: No, an internal network blocks every connection from outside.
+    explanation: The internal setting blocks the way out, not published ports.
   - id: b
-    text: -p is required to reach the container from the host.
-    explanation: With host networking, no forwarding is needed.
+    text: Only if DNS is turned off.
+    explanation: DNS has nothing to do with published ports.
   - id: c
-    text: The container shares the host network namespace, so a server in it listens on host ports directly.
-    explanation: Correct. There is no network isolation.
+    text: Yes, a published port still forwards connections from the host.
+    explanation: Correct. Leave out -p for a service that must stay private.
   correct_option: c
-  explanation: Host networking removes isolation; -p has nothing to do.
-- id: ats146-010-02-q07
+  explanation: --internal removes the route to the outside but does not stop -p.
+- id: ats146-010-05-q06
   type: single_choice
-  difficulty: intermediate
-  learning_objective: Publish one service and keep another private.
+  difficulty: beginner
+  learning_objective: Turn name lookups off, set DNS servers and add host names.
   source_readings:
-  - sections/section-010/module-20/course-020-common-setups.md
-  prompt: '`podman ps` shows `0.0.0.0:8146->80/tcp` for web and `6379/tcp` for beacon. Both are rootless containers on the network starfleet. Which statement is true?'
+  - sections/section-010/module-20/course-020-internal-networks-and-dns-settings.md
+  prompt: A network was created with --disable-dns. How do you turn name lookups on?
   options:
   - id: a
-    text: The host reaches web on port 8146; only containers on starfleet reach beacon.
-    explanation: Correct. 6379/tcp without an arrow is exposed, not published.
+    text: podman network update --dns-add 9.9.9.9 on the network.
+    explanation: This adds a DNS server to the list; it does not start aardvark-dns on a network without DNS.
   - id: b
-    text: The host reaches beacon on port 6379.
-    explanation: Nothing on the host forwards to port 6379.
+    text: Remove the network and create it again without --disable-dns.
+    explanation: Correct. DNS on or off is fixed when the network is created.
   - id: c
-    text: web cannot reach beacon, because beacon has no published port.
-    explanation: Containers on one network reach each other by name without -p.
-  correct_option: a
-  explanation: Publishing is only for traffic from the host side; containers on a network talk directly.
+    text: Start every container with --add-host.
+    explanation: --add-host writes fixed names into one container; it does not turn on name lookups.
+  correct_option: b
+  explanation: The DNS setting of a network cannot be changed after it is created.

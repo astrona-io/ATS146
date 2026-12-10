@@ -1,18 +1,17 @@
 # Summary
 
-A pod is a group of one or more containers that run as one unit: Podman creates, starts, stops and removes them together. The idea comes from Kubernetes, where the pod is the smallest unit you run, and it gives Podman its name. Each container in a pod keeps its own image, files and main program, but the containers share some Linux namespaces.
+A connection between containers passes through layers, and a fault in any of them stops it. Check them in order and stop at the first that fails: does the name resolve, are both containers on the same network, does the server listen on the port you expect, and, for a connection from the host, does the published port point to that port.
 
-By default the containers of a Podman pod share the network (`net`), `ipc` and `uts` namespaces. One network namespace means one IP address and one set of ports for the whole pod, so the containers reach each other on `127.0.0.1` and two of them cannot listen on the same port. Each container keeps its own mount and PID namespaces. `podman pod inspect` lists the shared namespaces under `SharedNamespaces`.
+`nc -z -w 3 <name> <port>`, run from a container on the network of the server, tests the name and the port in one go. BusyBox `nc` prints `bad address` when the name lookup fails, which happens on a network created with `--disable-dns` and for a client that is not on the network of the server. `podman network inspect --format '{{.DNSEnabled}}'` shows the DNS setting, and `podman inspect` shows the networks and the network mode of each container. A rootless container started without `--network` uses `pasta` and cannot see any network you created.
 
-Every pod has an infra container. It starts first and runs `catatonit`, a program that only waits, so the shared namespaces stay alive while other containers come and go. Its name is the short pod ID followed by `-infra`. Kubernetes calls the same idea the pause container.
+`podman exec <container> netstat -tln` lists the ports a server listens on inside its container, and `podman port` shows which host port leads to which container port. `Connection reset by peer` on a published port means the host port accepts connections but nothing answers on the container port behind it.
 
-Ports and the network belong to the pod: publish ports with `podman pod create -p`, because a container that joins the pod cannot add its own `-p` or `--network`.
-
-Containers belong in one pod when they always run together, talk to each other a lot and are reached mainly by each other. A shared service, such as a database many applications use, usually runs as its own container.
+Most repairs mean creating the object again. DNS cannot be turned on for an existing network; `podman network rm -f` removes the network and its containers, and the network is created again. `podman network connect` refuses a container on `pasta`, so that container is created again with `--network`. Published ports are fixed when the container is created, so a wrong mapping means a new container.
 
 Key facts to remember:
 
-- Containers in a pod share net, ipc and uts by default.
-- Containers in a pod talk over `localhost`.
-- The infra container holds the shared namespaces.
-- Publish ports on the pod, when you create it.
+- Check name, network, port and published port in that order.
+- `bad address` means the name lookup failed, not that the server is down.
+- DNS settings, network mode and published ports are fixed when the object is created.
+
+<!-- astrona:playground:destroy -->

@@ -1,0 +1,149 @@
+# Knowledge check for section-020/module-10. Contract: scripts/ci/question-bank.schema.json.
+# Keep question ids stable once published.
+schema_version: 1
+kind: question_bank
+id: ats146-010-02
+course_id: ATS146
+status: alpha
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: module
+  id: section-020/module-10
+  title: Ports And Common Setups
+placement:
+  position: after
+  reading: sections/section-020/module-10/course-100-summary.md
+questions:
+- id: ats146-010-02-q01
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Publish a container port with -p.
+  source_readings:
+  - sections/section-020/module-10/course-010-publish-a-port.md
+  prompt: nginx listens on port 80 in the container. Which option lets the host reach it on port 8080?
+  options:
+  - id: a
+    text: -p 8080:80
+    explanation: Correct. The host port comes first, the container port second.
+  - id: b
+    text: -p 80:8080
+    explanation: This asks for host port 80 and container port 8080, where nginx does not listen.
+  - id: c
+    text: --expose 8080
+    explanation: Exposing declares a port; it publishes nothing on the host.
+  correct_option: a
+  explanation: -p host:container makes Podman listen on the host port and forward to the container port.
+- id: ats146-010-02-q02
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Read the mapping with podman port.
+  source_readings:
+  - sections/section-020/module-10/course-010-publish-a-port.md
+  prompt: '`podman port web` prints `80/tcp -> 0.0.0.0:8146`. What does it mean?'
+  options:
+  - id: a
+    text: Only programs on the host itself can connect to port 8146.
+    explanation: 0.0.0.0 means every host address; 127.0.0.1 would mean the host only.
+  - id: b
+    text: Container port 80 is reachable on host port 8146, on every host address.
+    explanation: Correct. podman port shows the container side first.
+  - id: c
+    text: Host port 80 forwards to container port 8146.
+    explanation: The container port comes first in podman port output.
+  correct_option: b
+  explanation: podman port prints container port and protocol, then the host address and port.
+- id: ats146-010-02-q03
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Bind a published port to one host address.
+  source_readings:
+  - sections/section-020/module-10/course-010-publish-a-port.md
+  prompt: An admin page in a container must be reachable from the host only, not from other computers. Which option fits?
+  options:
+  - id: a
+    text: -p 9090:80
+    explanation: This listens on every host address, so other computers can connect.
+  - id: b
+    text: -P
+    explanation: This publishes every exposed port on random ports of every host address.
+  - id: c
+    text: -p 127.0.0.1:9090:80
+    explanation: Correct. The loopback address is reachable only from the host itself.
+  correct_option: c
+  explanation: A host address in front of the host port limits where Podman listens.
+- id: ats146-010-02-q04
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Explain why a rootless container cannot publish a port below 1024.
+  source_readings:
+  - sections/section-020/module-10/course-010-publish-a-port.md
+  prompt: As a normal user, `podman run -p 80:80 ...` fails with "permission denied". What is the usual fix?
+  options:
+  - id: a
+    text: Publish a host port of 1024 or higher, for example -p 8080:80.
+    explanation: Correct. The container port can stay 80.
+  - id: b
+    text: Change the container port to 8080 with -p 80:8080.
+    explanation: The host port is the problem, not the container port.
+  - id: c
+    text: Turn SELinux off.
+    explanation: SELinux is not the cause; Linux reserves ports below 1024 for root.
+  correct_option: a
+  explanation: Ports below 1024 are privileged on the host; rootless Podman runs with your rights.
+- id: ats146-010-02-q05
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Choose a network setup.
+  source_readings:
+  - sections/section-020/module-10/course-020-common-setups.md
+  prompt: A batch job only reads and writes files and must not use the network at all. Which option fits?
+  options:
+  - id: a
+    text: --network podman
+    explanation: This connects the container to the default bridge network.
+  - id: b
+    text: --network none
+    explanation: Correct. The container has only the loopback interface.
+  - id: c
+    text: --network host
+    explanation: This shares the host network with no isolation.
+  correct_option: b
+  explanation: --network none leaves only lo inside the container.
+- id: ats146-010-02-q06
+  type: single_choice
+  difficulty: beginner
+  learning_objective: Choose a network setup.
+  source_readings:
+  - sections/section-020/module-10/course-020-common-setups.md
+  prompt: Which statement about `--network host` is true?
+  options:
+  - id: a
+    text: The container gets its own address and name lookups.
+    explanation: That describes a bridge network you created.
+  - id: b
+    text: -p is required to reach the container from the host.
+    explanation: With host networking, no forwarding is needed.
+  - id: c
+    text: The container shares the host network namespace, so a server in it listens on host ports directly.
+    explanation: Correct. There is no network isolation.
+  correct_option: c
+  explanation: Host networking removes isolation; -p has nothing to do.
+- id: ats146-010-02-q07
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Publish one service and keep another private.
+  source_readings:
+  - sections/section-020/module-10/course-020-common-setups.md
+  prompt: '`podman ps` shows `0.0.0.0:8146->80/tcp` for web and `6379/tcp` for beacon. Both are rootless containers on the network starfleet. Which statement is true?'
+  options:
+  - id: a
+    text: The host reaches web on port 8146; only containers on starfleet reach beacon.
+    explanation: Correct. 6379/tcp without an arrow is exposed, not published.
+  - id: b
+    text: The host reaches beacon on port 6379.
+    explanation: Nothing on the host forwards to port 6379.
+  - id: c
+    text: web cannot reach beacon, because beacon has no published port.
+    explanation: Containers on one network reach each other by name without -p.
+  correct_option: a
+  explanation: Publishing is only for traffic from the host side; containers on a network talk directly.

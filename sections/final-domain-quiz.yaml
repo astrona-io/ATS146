@@ -131,7 +131,7 @@ questions:
   difficulty: beginner
   learning_objective: Publish ports.
   source_readings:
-  - sections/section-010/module-20/course-010-publish-a-port.md
+  - sections/section-020/module-10/course-010-publish-a-port.md
   prompt: Which option publishes container port 80 on host port 8146?
   options:
   - id: a
@@ -150,7 +150,7 @@ questions:
   difficulty: beginner
   learning_objective: Read published ports.
   source_readings:
-  - sections/section-010/module-20/course-010-publish-a-port.md
+  - sections/section-020/module-10/course-010-publish-a-port.md
   prompt: Which command shows the published ports of a container web?
   options:
   - id: a
@@ -169,7 +169,7 @@ questions:
   difficulty: intermediate
   learning_objective: Publish ports.
   source_readings:
-  - sections/section-010/module-20/course-010-publish-a-port.md
+  - sections/section-020/module-10/course-010-publish-a-port.md
   prompt: A rootless podman run -p 80:80 fails with permission denied. What is the simplest fix?
   options:
   - id: a
@@ -188,7 +188,7 @@ questions:
   difficulty: intermediate
   learning_objective: Keep a service private.
   source_readings:
-  - sections/section-010/module-20/course-020-common-setups.md
+  - sections/section-020/module-10/course-020-common-setups.md
   prompt: A cache must be reachable from the app container but not from the host. How do you run it?
   options:
   - id: a
@@ -207,7 +207,7 @@ questions:
   difficulty: beginner
   learning_objective: Choose a network setup.
   source_readings:
-  - sections/section-010/module-20/course-020-common-setups.md
+  - sections/section-020/module-10/course-020-common-setups.md
   prompt: Which network mode gives a container only a loopback interface?
   options:
   - id: a
@@ -226,7 +226,7 @@ questions:
   difficulty: beginner
   learning_objective: Explain what a pod is.
   source_readings:
-  - sections/section-010/module-30/course-010-the-pod-idea.md
+  - sections/section-030/module-10/course-010-the-pod-idea.md
   prompt: What do the containers of a pod share by default?
   options:
   - id: a
@@ -245,7 +245,7 @@ questions:
   difficulty: beginner
   learning_objective: Explain why containers in a pod reach each other on localhost.
   source_readings:
-  - sections/section-010/module-30/course-020-what-a-pod-shares.md
+  - sections/section-030/module-10/course-020-what-a-pod-shares.md
   prompt: How does an app reach a cache in the same pod on port 6379?
   options:
   - id: a
@@ -264,7 +264,7 @@ questions:
   difficulty: beginner
   learning_objective: Explain what the infra container does.
   source_readings:
-  - sections/section-010/module-30/course-020-what-a-pod-shares.md
+  - sections/section-030/module-10/course-020-what-a-pod-shares.md
   prompt: What keeps the namespaces of a pod alive?
   options:
   - id: a
@@ -283,7 +283,7 @@ questions:
   difficulty: intermediate
   learning_objective: Create a pod and run containers in it.
   source_readings:
-  - sections/section-010/module-40/course-010-create-and-fill-a-pod.md
+  - sections/section-030/module-20/course-010-create-and-fill-a-pod.md
   prompt: You need nginx in pod outpost on host port 8146. Which commands work?
   options:
   - id: a
@@ -302,7 +302,7 @@ questions:
   difficulty: beginner
   learning_objective: Stop, start and remove a pod.
   source_readings:
-  - sections/section-010/module-40/course-020-the-life-of-a-pod.md
+  - sections/section-030/module-20/course-020-the-life-of-a-pod.md
   prompt: Which command removes a running pod with all its containers?
   options:
   - id: a
@@ -316,3 +316,80 @@ questions:
     explanation: That stops but keeps the pod.
   correct_option: b
   explanation: podman pod rm -f stops and removes the pod with every container.
+- id: ats146-final-q17
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Create an internal network and explain what it blocks.
+  source_readings:
+  - sections/section-010/module-20/course-020-internal-networks-and-dns-settings.md
+  prompt: A cache runs on a network created with --internal. What does the internal setting change?
+  options:
+  - id: a
+    text: The containers can no longer reach each other by name.
+    explanation: aardvark-dns still answers for container names on an internal network.
+  - id: b
+    text: The containers have no route to the outside, while traffic between them still works.
+    explanation: Correct.
+  - id: c
+    text: Published ports stop working.
+    explanation: A port published with -p still forwards connections from the host.
+  correct_option: b
+  explanation: An internal network removes the way out, not the names between its containers and not published ports.
+- id: ats146-final-q18
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Fix a container on the wrong network.
+  source_readings:
+  - sections/section-010/module-30/course-010-a-connectivity-checklist.md
+  - sections/section-010/module-30/course-020-fix-common-faults.md
+  prompt: A rootless client started without --network cannot reach the container cargo on the network starfleet by name. What is the fix?
+  options:
+  - id: a
+    text: Remove the client and run it again with --network starfleet.
+    explanation: Correct. The client uses pasta, and podman network connect refuses a container on pasta.
+  - id: b
+    text: Run podman network connect starfleet on the client.
+    explanation: This fails for a container on pasta.
+  - id: c
+    text: Publish port 6379 of cargo on the host.
+    explanation: Publishing a port does not put the client on the network.
+  correct_option: a
+  explanation: The network mode of a container is fixed when it is created.
+- id: ats146-final-q19
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Name the forwarder for each network mode.
+  source_readings:
+  - sections/section-020/module-20/course-010-two-port-forwarders.md
+  prompt: sudo ss -tlnp shows rootlessport on host port 8246. What does that tell you about the container behind it?
+  options:
+  - id: a
+    text: It is a rootful container.
+    explanation: Rootful containers need no forwarder that runs as the user.
+  - id: b
+    text: It uses pasta.
+    explanation: A container in pasta mode has its ports held by pasta.
+  - id: c
+    text: It is a rootless container on a bridge network.
+    explanation: Correct.
+  correct_option: c
+  explanation: Podman starts rootlessport for rootless containers on bridge networks that publish ports.
+- id: ats146-final-q20
+  type: single_choice
+  difficulty: intermediate
+  learning_objective: Add an init container to a pod.
+  source_readings:
+  - sections/section-030/module-30/course-020-init-containers.md
+  prompt: An init container of type always writes a status file. When does the application container of the pod start?
+  options:
+  - id: a
+    text: At the same time as the init container.
+    explanation: Podman waits for the init container to exit first.
+  - id: b
+    text: After the init container exited with code 0.
+    explanation: Correct.
+  - id: c
+    text: Before the infra container.
+    explanation: The infra container always starts first.
+  correct_option: b
+  explanation: The start order is infra container, init containers, application containers.

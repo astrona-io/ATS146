@@ -15,9 +15,13 @@ Podman Fundamentals is an Astrona course, not a certification exam. It gives you
 When you finish this part of the course, Networking And Pods, you will be able to:
 
 - Create a Podman network and let one container reach another by its name.
+- Give a network your own subnet, pin a container to a fixed address and build an internal network with no way out.
+- Find and fix the common faults that stop a connection between containers.
 - Publish one port to the host, keep another service private and read the mapping with `podman port`.
+- Name the program that holds a published port of a rootless container.
 - Explain what a pod is and what its containers share.
 - Run an application and its cache in one pod.
+- Shape a pod with selective namespace sharing, limits and an init container.
 
 The modules of the course follow these goals, in the same order.
 
@@ -41,7 +45,7 @@ The names have no technical meaning. They are just easy to tell apart in a comma
 
 ## How the course is laid out
 
-The course has several modules, and each module covers one topic. A module has a landing page, one or more parts and a summary page. The landing page lists the goals and the order of the parts. The parts do the real teaching, one idea per part. A graded lab comes right after the part it practises. The summary page closes the module and repeats the key ideas. A short quiz follows each module, and a final quiz closes the course.
+The course is split into sections, such as networks or pods, and each section holds modules. Each module covers one topic. A module has a landing page, one or more parts and a summary page. The landing page lists the goals and the order of the parts. The parts do the real teaching, one idea per part. A graded lab comes right after the part it practises. The summary page closes the module and repeats the key ideas. A short quiz follows each module, and a final quiz closes the course.
 
 Most modules come with a playground. A playground is a private, ungraded practice machine: a Fedora Linux virtual machine that runs on your computer with QEMU, an emulator that runs a complete operating system. You log in as the normal user `student` and use Podman without root, the same way you would on your own Linux machine. Labs run in their own separate virtual machine, so you can try anything in the playground without any risk to your lab score.
 

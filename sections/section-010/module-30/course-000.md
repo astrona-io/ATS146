@@ -1,24 +1,28 @@
-# What Is A Pod?
+# Troubleshoot Container Connectivity
 
-Some containers belong so closely together that they should always run side by side: a web application and the small cache it talks to all the time, or a program and a helper that ships its logs. Starting them as separate containers works, but you have to keep them on the same network, start them in the right order and remove them together. A pod groups such containers into one unit.
+Sooner or later a container cannot reach another one, or a browser on the host gets no answer from a published port. The error message rarely names the cause. `bad address`, `Connection refused` and `Connection reset by peer` can each come from several different mistakes, and guessing wastes time.
 
-Podman takes its name from the pod: it is short for "pod manager". The idea comes from Kubernetes, where the pod is the smallest unit you run. This module explains what a pod is, what its containers share, and what the extra container that every pod gets is for.
-
-This module is reading only. It has no playground and no lab, so you can read it on any device.
+This module turns the problem into a short list of questions that you check in a fixed order: can the name be looked up, are both containers on the same network, does the server listen on the port you expect, and does the published port point to that port. Each question has one command that answers it. Then it fixes the faults that the checks find most often.
 
 ## What you will learn
 
 After this module, you can:
 
-- explain what a pod is and why Kubernetes and Podman group containers into pods;
-- explain which namespaces the containers of a pod share, and why they reach each other on `localhost`;
-- explain what the infra container does and why a pod has one;
-- explain why ports are published on the pod and not on a container in it.
+- check a connection between containers step by step with `nc`, `podman inspect` and `podman network inspect`;
+- tell a name lookup fault from a network fault and from a port fault by the error message;
+- check which port a server listens on inside a container and which host port points to it;
+- fix a network without DNS, a container on the wrong network and a published port that points to the wrong container port.
 
 ## How the module is laid out
 
-You start with **The Pod Idea**, which explains where pods come from and when containers belong in one. **What A Pod Shares** then looks inside a pod: the shared network, the infra container that holds it, and what stays separate.
+You start with **A Connectivity Checklist**, which builds a small broken setup and runs each check against it. **Fix Common Faults** then repairs each fault the checklist found. A graded troubleshooting lab follows right after it.
 
 ## Before you start
 
-You should know that a container is a process that the Linux kernel isolates with namespaces, and that a network namespace gives a container its own network interfaces, addresses and ports. You should also know how a port is published with `-p`.
+You should know how to create a network, run containers on it, reach one container from another by name, and publish a port with `-p`. You should also be able to run a command inside a running container with `podman exec`.
+
+## Your playground
+
+Your playground is a Fedora Linux 45 virtual machine with SELinux turned on and Podman 6.1.3 installed. You are logged in as `student`, a normal user. The images `docker.io/library/nginx:1.30.8-alpine`, `docker.io/valkey/valkey:9.2.1-alpine` and `docker.io/library/busybox:1.37.0` are already stored for `student`. Start your playground now and keep it running while you read:
+
+<!-- astrona:playground -->

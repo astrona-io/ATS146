@@ -244,7 +244,7 @@ ASTRONA_LAB_FILE
 write_file 0755 bootstrap/setup.sh <<'ASTRONA_LAB_FILE'
 #!/usr/bin/env bash
 # Playground: Fedora 45 with the pinned Podman, a systemd user session for
-# student and the nginx, Valkey and BusyBox images in the rootless store.
+# student and the Valkey and BusyBox images in the rootless store.
 set -euo pipefail
 lab="ats-146-playground-010-02"
 if [[ "$(cat /etc/astrona-lab 2>/dev/null)" != "$lab" ]]; then
@@ -254,6 +254,6 @@ fi
 source "$(dirname "$0")/helpers.sh"
 install_podman
 enable_linger
-preload_image "$IMAGE_NGINX" "$IMAGE_VALKEY" "$IMAGE_BUSYBOX"
+preload_image "$IMAGE_VALKEY" "$IMAGE_BUSYBOX"
 ASTRONA_LAB_FILE
 bash "$lab/bootstrap/setup.sh"

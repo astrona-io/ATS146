@@ -14,5 +14,11 @@ as_student podman run -d --name beacon-146 --network starfleet-146 -p 8246:80 do
 as_student podman run -d --name probe-146 -p 5146:5146/udp docker.io/library/busybox:1.37.0 sleep infinity
 wait_as_student 30 curl -fsS -o /dev/null http://127.0.0.1:8146/
 wait_as_student 30 curl -fsS -o /dev/null http://127.0.0.1:8246/
-holder() { ss -Htlnp "sport = :$1" | sed -n 's/.*users:(("\([^"]*\)".*/\1/p' | head -n 1; }
-printf '8146 %s\n8246 %s\n' "$(holder 8146)" "$(holder 8246)" | write_student_file forwarders-146.txt
+holder() { ss -Htlnp "sport = :$1" | grep -o 'users:(("[^"]*"' | head -n 1 | cut -d '"' -f 2; }
+for _ in $(seq 30); do
+  first="$(holder 8146 || true)"
+  second="$(holder 8246 || true)"
+  [[ -n "$first" && -n "$second" ]] && break
+  sleep 2
+done
+printf '8146 %s\n8246 %s\n' "$first" "$second" | write_student_file forwarders-146.txt

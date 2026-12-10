@@ -26,16 +26,16 @@ The two `podman create` commands each print a container ID. When the pod starts,
 
 ![Diagram: inside the pod station, with a memory limit of 256m, half a processor and only net shared, the infra container station-infra starts first, the init container runs next, writes ready to the volume status and exits, and the app container cargo starts last and reads the file](images/pod-internals.svg)
 
-Read the file from the application, and check how Podman records the init container:
+Read the file from the application, and check that the init container finished without an error:
 
 ```sh
 podman exec cargo cat /data/status
-podman inspect init --format '{{.IsInitCtr}} {{.InitContainerType}} {{.State.ExitCode}}'
+podman inspect init --format '{{.State.Status}} {{.State.ExitCode}}'
 ```
 
 ```text
 ready
-true always 0
+exited 0
 ```
 
 ## always or once

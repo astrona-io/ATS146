@@ -61,4 +61,5 @@ if wants('file'):
         owners = holders('tcp', port)
         assert owners, f'No program listens on host port {port}'
         expected.append(f'{port} {owners[0]}')
-    assert [line.strip() for line in saved] == expected, 'forwarders-146.txt must hold the lines: ' + ' / '.join(expected)
+    found = [' '.join(line.split()) for line in saved if line.strip()]
+    assert found == expected, 'forwarders-146.txt must hold the lines: ' + ' / '.join(expected) + '; found: ' + ' / '.join(found)

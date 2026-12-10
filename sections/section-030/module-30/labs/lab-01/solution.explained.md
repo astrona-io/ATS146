@@ -17,4 +17,4 @@ This page explains each part of the pod and the order in which Podman starts it.
 
 ## How the checks work
 
-The checks read `podman pod inspect` for the state, the infra container, the shared namespaces and the limits, read `podman inspect` for the pod, the mounts, the init type and the exit code of each container, read the file `status` in the volume directory of `student`, and run `cat /data/status` inside `cargo-146`.
+The checks read `podman pod inspect` for the state, the infra container, the shared namespaces and the limits, read `podman inspect` for the pod, the mounts, the exit code and the `--init-ctr` value in the create command of each container, read the file `status` in the volume directory of `student`, and run `cat /data/status` inside `cargo-146`.

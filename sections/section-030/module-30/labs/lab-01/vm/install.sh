@@ -445,6 +445,16 @@ def mounts_status(data, name):
     volumes = [(m.get('Name'), m.get('Destination')) for m in data.get('Mounts') or [] if m.get('Type') == 'volume']
     assert ('status-146', '/data') in volumes, f'{name} must mount the volume status-146 at /data'
 
+def init_type(data):
+    """The --init-ctr value from the create command; podman inspect has no reliable field for it."""
+    args = data.get('Config', {}).get('CreateCommand') or []
+    for index, arg in enumerate(args):
+        if arg == '--init-ctr' and index + 1 < len(args):
+            return args[index + 1]
+        if arg.startswith('--init-ctr='):
+            return arg.split('=', 1)[1]
+    return None
+
 def member(name, identifier):
     assert exists('container', name), 'Missing container ' + name
     data = inspect('container', name)
@@ -465,8 +475,9 @@ if wants('pod'):
 
 if wants('init'):
     init = member('init-146', pod_id())
-    assert init.get('IsInitCtr') is True, 'init-146 must be an init container'
-    assert init.get('InitContainerType') == 'always', 'init-146 must run on every start of the pod'
+    kind = init_type(init)
+    assert kind is not None, 'init-146 must be an init container'
+    assert kind == 'always', 'init-146 must run on every start of the pod'
     state = init.get('State') or {}
     assert state.get('Status') == 'exited' and state.get('ExitCode') == 0, 'init-146 must have run and exited with code 0'
     saved = user_file('.local/share/containers/storage/volumes/status-146/_data/status').strip()
@@ -475,7 +486,7 @@ if wants('init'):
 if wants('app'):
     cargo = member('cargo-146', pod_id())
     assert cargo.get('State', {}).get('Running') is True, 'Container cargo-146 must be running'
-    assert cargo.get('IsInitCtr') is not True, 'cargo-146 must be an application container, not an init container'
+    assert init_type(cargo) is None, 'cargo-146 must be an application container, not an init container'
     answer = podman('exec', 'cargo-146', 'cat', '/data/status', success=False)
     assert answer.stdout.strip() == 'ready', 'cargo-146 does not read ready from /data/status'
 ASTRONA_LAB_FILE

@@ -27,7 +27,7 @@ podman pod start station
 podman ps -a --pod --format '{{.Names}} {{.Status}}'
 podman exec cargo cat /data/status
 podman exec cargo hostname
-podman inspect init --format '{{.IsInitCtr}} {{.InitContainerType}} {{.State.ExitCode}}'
+podman inspect init --format '{{.State.Status}} {{.State.ExitCode}}'
 podman create --pod station --init-ctr once --name setup docker.io/library/busybox:1.37.0 true
 podman pod rm -f station
 podman volume rm status
